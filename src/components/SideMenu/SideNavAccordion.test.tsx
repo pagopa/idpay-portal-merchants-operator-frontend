@@ -5,30 +5,39 @@ import { SideNavAccordion } from './SideNavAccordion';
 import { PointOfSaleInitiativeDetailedDTO } from '../../api/generated/data-contracts';
 
 const mockNavigate = vi.fn();
+const mockConfig = vi.fn();
 
 vi.mock('react-router-dom', async (importOriginal) => {
-    const actual = await importOriginal()
+    const actual = await importOriginal<typeof import('react-router-dom')>();
     return {
         ...actual,
         useNavigate: () => mockNavigate,
         useLocation: vi.fn(),
-    }
+    };
 });
 
 vi.mock('../../hooks/useScopedTranslation', () => ({
-    useScopedTranslation: () => ({ t: (key: string) => key }),
+    useScopedTranslation: () => ({
+        t: (key: string) => key,
+        config: mockConfig,
+    }),
 }));
 
 vi.mock('./config', () => ({
     config: [
         { key: '1', title: 'mockTitle1', route: '/base/:initiativeId/route1', icon: 'icon1', dataTestId: 'test-item-1' },
-        { key: '2', title: 'mockTitle2', route: '/base/:initiativeId/route2', icon: 'icon2', dataTestId: 'test-item-2' }
+        { key: '2', title: 'mockTitle2', route: '/base/:initiativeId/route2', icon: 'icon2', dataTestId: 'test-item-2' },
+        { key: '3', title: 'mockTitle3', route: '/base/:initiativeId/route3', icon: 'icon3', dataTestId: 'test-item-3' }
     ]
 }));
 
 vi.mock('./SideNavItem', () => ({
     default: (props: any) => (
-        <div data-testid={props['data-testid']} onClick={props.handleClick}>
+        <div
+            data-testid={props['data-testid']}
+            onClick={props.handleClick}
+            data-hidelabels={props.hideLabels}
+        >
             {props.title} {props.isSelected ? 'selected' : ''}
         </div>
     )
@@ -43,16 +52,19 @@ describe('SideNavAccordion', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         (useLocation as any).mockReturnValue({ pathname: '/' });
+        mockConfig.mockReturnValue(['1', '2']);
     });
 
     it('renders initials inside tooltip when isOpen is false', () => {
         render(<SideNavAccordion item={mockItem} isOpen={false} />);
         expect(screen.getByText('POSI')).toBeInTheDocument();
+        expect(screen.getByTestId('test-item-1')).toHaveAttribute('data-hidelabels', 'true');
     });
 
     it('renders full initiative name when isOpen is true', () => {
         render(<SideNavAccordion item={mockItem} isOpen={true} />);
         expect(screen.getByText('Point Of Sale Initiative')).toBeInTheDocument();
+        expect(screen.getByTestId('test-item-1')).toHaveAttribute('data-hidelabels', 'false');
     });
 
     it('expands accordion automatically when defaultOpen is true', () => {
@@ -80,12 +92,21 @@ describe('SideNavAccordion', () => {
         expect(mockNavigate).toHaveBeenCalledWith('/base/init-123/route1', { replace: true });
     });
 
-    it('renders mapped SideNavItem components with expected props', () => {
+    it('renders only filtered SideNavItem components based on routes config', () => {
         render(<SideNavAccordion item={mockItem} isOpen={true} />);
         expect(screen.getByTestId('test-item-1')).toBeInTheDocument();
         expect(screen.getByTestId('test-item-2')).toBeInTheDocument();
+        expect(screen.queryByTestId('test-item-3')).not.toBeInTheDocument();
         expect(screen.getByText('mockTitle1')).toBeInTheDocument();
         expect(screen.getByText('mockTitle2')).toBeInTheDocument();
+    });
+
+    it('renders no SideNavItem components when routes config is empty', () => {
+        mockConfig.mockReturnValue([]);
+        render(<SideNavAccordion item={mockItem} isOpen={true} />);
+        expect(screen.queryByTestId('test-item-1')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('test-item-2')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('test-item-3')).not.toBeInTheDocument();
     });
 
     it('triggers navigation when a SideNavItem is clicked', () => {

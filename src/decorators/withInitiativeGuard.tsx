@@ -1,38 +1,35 @@
 import React, { useEffect, useState } from 'react';
 import ROUTES from '../routes';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
-import { currentInitiativeSelector, initiativesListSelector, setCurrentInitiativeId } from '../redux/slices/initiativesSlice';
-import { matchPath, Navigate, useLocation, useParams } from 'react-router-dom';
+import { currentInitiativeSelector, setCurrentInitiativeId } from '../redux/slices/initiativesSlice';
+import { Navigate, useParams } from 'react-router-dom';
 import { useScopedTranslation } from '../hooks/useScopedTranslation';
 import { useInitiativeStatusAction } from '../hooks/useInitiativeStatusAction';
 
 type Props = {
     children: React.ReactNode;
+    route: string;
 };
-const WithInitiativeGuard: React.FC<Props> = ({ children }) => {
+const WithInitiativeGuard: React.FC<Props> = ({ children, route }) => {
     const [isValidRoute, setIsValidRoute] = useState<boolean>(true);
-    const location = useLocation()
     const { initiativeId } = useParams()
     const { config } = useScopedTranslation()
     const forbiddenRoutes = config<Array<string>>('commons.permissions.closedRoutes')
+    const availableRoutes = config<Array<string>>('routes')
     const dispatch = useAppDispatch()
-    const initiatives = useAppSelector(initiativesListSelector);
     const selectedInitiative = useAppSelector((state) => currentInitiativeSelector(state, initiativeId));
     const { isActionPermitted } = useInitiativeStatusAction(initiativeId);
-    
-    const match = (paths) => paths.find((path) => matchPath({ path }, location.pathname))
 
-    const isMatched = match(forbiddenRoutes.map((route) => ROUTES?.[route]));
+    const isMatched = forbiddenRoutes.includes(route)
 
     useEffect(() => {
         dispatch(setCurrentInitiativeId(initiativeId))
     }, [dispatch, initiativeId])
 
     useEffect(() => {
-        if ((initiativeId && (!selectedInitiative)) || (!isActionPermitted && isMatched)) {
-            setIsValidRoute(false)
-        }
-    }, [initiativeId, initiatives.length, isActionPermitted, isMatched, selectedInitiative]);
+        const isForbidden = (initiativeId && !selectedInitiative) || (!isActionPermitted && isMatched)
+        setIsValidRoute(isForbidden ? false : availableRoutes.includes(route))
+    }, [availableRoutes, initiativeId, isActionPermitted, isMatched, route, selectedInitiative]);
 
     if (!isValidRoute) {
         return (<Navigate to={ROUTES.INITIATIVES_LIST} replace />);
