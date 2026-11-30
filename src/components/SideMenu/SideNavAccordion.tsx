@@ -5,7 +5,7 @@ import SideNavItem from './SideNavItem';
 import { generatePath, useLocation, useNavigate } from 'react-router-dom';
 import { useScopedTranslation } from '../../hooks/useScopedTranslation';
 import { PointOfSaleInitiativeDetailedDTO } from '../../api/generated/data-contracts';
-import { useMemo } from 'react';
+import { useEffect, useState } from 'react';
 
 type Props = {
     item: PointOfSaleInitiativeDetailedDTO;
@@ -18,11 +18,17 @@ export const SideNavAccordion = ({ item, isOpen, defaultOpen }: Props) => {
     const location = useLocation();
     const { t, config: initiativeConfig } = useScopedTranslation();
     const routes = initiativeConfig<Array<string>>("routes");
-    const filteredRoutes = useMemo(() => config.filter(({key}) => routes.includes(key)), [routes]);
+    const [filteredRoutes, setFilteredRoutes] = useState<typeof config>([]);
     const { initiativeId, initiativeName } = item;
     const capitalLetters = initiativeName.split('').filter((letter) => letter.match(/[A-Z]/)).join('')
-
     const isAccordionExpanded = location.pathname.includes(`/${initiativeId}`) || defaultOpen
+
+    useEffect(() => {
+        if(isAccordionExpanded && item) {
+            setFilteredRoutes(config.filter(({key}) => routes.includes(key)))
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isAccordionExpanded, item])
 
     return (
         <Accordion
