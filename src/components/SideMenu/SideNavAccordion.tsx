@@ -5,7 +5,6 @@ import SideNavItem from './SideNavItem';
 import { generatePath, useLocation, useNavigate } from 'react-router-dom';
 import { useScopedTranslation } from '../../hooks/useScopedTranslation';
 import { PointOfSaleInitiativeDetailedDTO } from '../../api/generated/data-contracts';
-import { useEffect, useState } from 'react';
 
 type Props = {
     item: PointOfSaleInitiativeDetailedDTO;
@@ -18,17 +17,10 @@ export const SideNavAccordion = ({ item, isOpen, defaultOpen }: Props) => {
     const location = useLocation();
     const { t, config: initiativeConfig } = useScopedTranslation();
     const routes = initiativeConfig<Array<string>>("routes");
-    const [filteredRoutes, setFilteredRoutes] = useState<typeof config>([]);
     const { initiativeId, initiativeName } = item;
     const capitalLetters = initiativeName.split('').filter((letter) => letter.match(/[A-Z]/)).join('')
     const isAccordionExpanded = location.pathname.includes(`/${initiativeId}`) || defaultOpen
-
-    useEffect(() => {
-        if(isAccordionExpanded && item) {
-            setFilteredRoutes(config.filter(({key}) => routes.includes(key)))
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isAccordionExpanded, item])
+    const filteredRoutes = config.filter(({ key }) => routes.includes(key))
 
     return (
         <Accordion
@@ -40,7 +32,7 @@ export const SideNavAccordion = ({ item, isOpen, defaultOpen }: Props) => {
                 '&:before': { backgroundColor: '#fff' },
                 width: '100%'
             }}
-            onChange={() => navigate(generatePath(config[0].route, { initiativeId: initiativeId }), { replace: true })}
+            onChange={() => navigate(generatePath(filteredRoutes[0].route, { initiativeId: initiativeId }), { replace: true })}
             data-testid="accordion-click-test"
         >
             <AccordionSummary
