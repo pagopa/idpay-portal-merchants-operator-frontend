@@ -36,7 +36,6 @@ export const renderFormFields = {
             size="small"
             value={value}
             sx={{
-                mt: 2,
                 '& .MuiFormLabel-root.Mui-error': {
                     color: '#5C6E82 !important',
                 },

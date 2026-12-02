@@ -7,6 +7,7 @@
         "purchaseManagement": {
             "title": "Gestione acquisti",
             "subtitle": "Gestisci e verifica gli acquisti degli utenti effettuati con il Bonus Default",
+            "ctaLabel": "Accetta buono sconto",
             "noTransactions": "Non ci sono transazioni per questa iniziativa",
             "tableTitle": "Buoni sconto",
             "tableHeaders": {

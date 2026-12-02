@@ -7,6 +7,7 @@
         "purchaseManagement": {
             "title": "Gestione acquisti",
             "subtitle": "Gestisci e verifica gli acquisti degli utenti effettuati con il Bonus Valore",
+            "ctaLabel": "Accetta codice",
             "noTransactions": "Non ci sono transazioni per questa iniziativa",
             "tableTitle": "Buoni sconto",
             "tableHeaders": {
@@ -167,20 +168,21 @@
             }
         },
         "acceptDiscount": {
-            "title": "Accetta buono sconto",
-            "subtitle": "Compila i campi per accettare i buoni sconto ed usufruire dell' iniziativa.",
+            "title": "Accetta codice",
+            "subtitle": "Inserisci il codice mostrato dal cliente nell’app IO.",
             "errorAlert": "Non è stato possibile finalizzare l'operazione. Riprova.",
             "formFields": {
                 "amountCents": {
                     "title": "Qual è l'importo totale della spesa?",
-                    "description": "Inserisci l'importo totale della spesa, ci servirà per calcolare lo sconto massimo applicabile.",
+                    "description": "Inserisci l’importo totale della spesa, ci servirà per verificare che sia uguale o superiore al valore del buono del cliente.",
+                    "label": "Inserisci l'importo della spesa",
                     "placeholder": "Importo"
                 },
                 "discountCode": {
-                    "title": "Qual è il codice sconto?",
-                    "description": "Inserisci il codice sconto generato dal cliente. Se il codice viene generato su IO, è dinamico e scade dopo 15 minuti.\nSe è scaduto, chiedi al cliente di generare un nuovo codice dall’app IO.",
-                    "label": "Inserisci codice sconto",
-                    "placeholder": "Codice sconto"
+                    "title": "Qual è il codice?",
+                    "description": "Inserisci il codice generato dal cliente. Il codice è dinamico e scade dopo 5 minuti.  Se è scaduto, chiedi al cliente di generare un nuovo codice dall’app IO.",
+                    "label": "Inserisci il codice",
+                    "placeholder": "Codice"
                 }
             },
             "modal": {

@@ -186,7 +186,6 @@ export default function AutocompleteComponent<T>({
           size="small"
           error={inputError}
           helperText={inputError ? REQUIRED_FIELD_ERROR : ''}
-          sx={{ marginTop: 2 }}
           onBlur={handleBlur}
           onPaste={handlePaste}
           slotProps={{
