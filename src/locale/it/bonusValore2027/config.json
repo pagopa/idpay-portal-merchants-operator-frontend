@@ -546,6 +546,7 @@
                     "required": true,
                     "title": "pages.acceptDiscount.formFields.amountCents.title",
                     "description": "pages.acceptDiscount.formFields.amountCents.description",
+                    "label": "pages.acceptDiscount.formFields.amountCents.label",
                     "placeholder": "pages.acceptDiscount.formFields.amountCents.placeholder",
                     "type": "amount",
                     "apiFields": [
