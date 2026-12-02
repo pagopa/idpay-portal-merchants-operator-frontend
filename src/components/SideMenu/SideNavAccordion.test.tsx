@@ -37,6 +37,7 @@ vi.mock('./SideNavItem', () => ({
             data-testid={props['data-testid']}
             onClick={props.handleClick}
             data-hidelabels={props.hideLabels}
+            data-level={props.level}
         >
             {props.title} {props.isSelected ? 'selected' : ''}
         </div>
@@ -55,29 +56,37 @@ describe('SideNavAccordion', () => {
         mockConfig.mockReturnValue(['1', '2']);
     });
 
-    it('renders initials inside tooltip and hides labels when isOpen is false', () => {
+    it('renders initials inside tooltip and hides labels when isOpen is false', async () => {
         render(<SideNavAccordion item={mockItem} isOpen={false} defaultOpen={true} />);
-        expect(screen.getByText('POSI')).toBeInTheDocument();
+        const initials = screen.getByText('POSI');
+        expect(initials).toBeInTheDocument();
         expect(screen.getByTestId('test-item-1')).toHaveAttribute('data-hidelabels', 'true');
+
+        fireEvent.mouseOver(initials);
+        expect(await screen.findByRole('tooltip')).toHaveTextContent('Point Of Sale Initiative');
     });
 
     it('renders full initiative name and shows labels when isOpen is true', () => {
         render(<SideNavAccordion item={mockItem} isOpen={true} defaultOpen={true} />);
         expect(screen.getByText('Point Of Sale Initiative')).toBeInTheDocument();
+        expect(screen.queryByText('POSI')).not.toBeInTheDocument();
         expect(screen.getByTestId('test-item-1')).toHaveAttribute('data-hidelabels', 'false');
     });
 
-    it('keeps accordion collapsed and renders no items when neither defaultOpen nor matching pathname is provided', () => {
+    it('keeps accordion collapsed when neither defaultOpen nor matching pathname is provided', () => {
         render(<SideNavAccordion item={mockItem} isOpen={true} />);
         const accordionHeader = screen.getByRole('button', { name: 'Point Of Sale Initiative' });
         expect(accordionHeader).toHaveAttribute('aria-expanded', 'false');
-        expect(screen.queryByTestId('test-item-1')).not.toBeInTheDocument();
+        expect(accordionHeader).toHaveAttribute('aria-controls', 'panel-init-123-content');
+        expect(accordionHeader).toHaveAttribute('id', 'panel-init-123-header');
+        expect(screen.getByTestId('test-item-1')).not.toBeVisible();
     });
 
     it('expands accordion automatically when defaultOpen is true', () => {
         render(<SideNavAccordion item={mockItem} defaultOpen={true} />);
         const accordionHeader = screen.getByRole('button', { name: 'Point Of Sale Initiative' });
         expect(accordionHeader).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByTestId('test-item-1')).toBeVisible();
         expect(mockNavigate).not.toHaveBeenCalled();
     });
 
@@ -86,13 +95,15 @@ describe('SideNavAccordion', () => {
         render(<SideNavAccordion item={mockItem} />);
         const accordionHeader = screen.getByRole('button', { name: 'Point Of Sale Initiative' });
         expect(accordionHeader).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByTestId('test-item-1')).toBeVisible();
     });
 
-    it('calls navigate with the first config route when accordion is changed', () => {
+    it('calls navigate with the first filtered config route when accordion is changed', () => {
+        mockConfig.mockReturnValue(['2', '3']);
         render(<SideNavAccordion item={mockItem} />);
         const accordionHeader = screen.getByRole('button', { name: 'Point Of Sale Initiative' });
         fireEvent.click(accordionHeader);
-        expect(mockNavigate).toHaveBeenCalledWith('/base/init-123/route1', { replace: true });
+        expect(mockNavigate).toHaveBeenCalledWith('/base/init-123/route2', { replace: true });
     });
 
     it('renders only filtered SideNavItem components based on routes config when expanded', () => {
@@ -100,6 +111,7 @@ describe('SideNavAccordion', () => {
         expect(screen.getByTestId('test-item-1')).toBeInTheDocument();
         expect(screen.getByTestId('test-item-2')).toBeInTheDocument();
         expect(screen.queryByTestId('test-item-3')).not.toBeInTheDocument();
+        expect(screen.getByTestId('test-item-1')).toHaveAttribute('data-level', '0');
         expect(screen.getByText('mockTitle1')).toBeInTheDocument();
         expect(screen.getByText('mockTitle2')).toBeInTheDocument();
     });
@@ -122,5 +134,6 @@ describe('SideNavAccordion', () => {
         (useLocation as any).mockReturnValue({ pathname: '/base/init-123/route1' });
         render(<SideNavAccordion item={mockItem} isOpen={true} />);
         expect(screen.getByText('mockTitle1 selected')).toBeInTheDocument();
+        expect(screen.queryByText('mockTitle2 selected')).not.toBeInTheDocument();
     });
 });
