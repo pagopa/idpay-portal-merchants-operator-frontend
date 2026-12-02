@@ -5,11 +5,11 @@
                 "PUBLISHED"
             ],
             "closedRoutes": [
-                "ACCEPT_DISCOUNT",
-                "ACCEPT_DISCOUNT_SUMMARY",
-                "REVERSE",
-                "REFUND",
-                "MODIFY_DOCUMENT"
+                "acceptDiscount",
+                "summaryAcceptDiscount",
+                "reverse",
+                "refund",
+                "modifyDocument"
             ]
         },
         "templates": {
