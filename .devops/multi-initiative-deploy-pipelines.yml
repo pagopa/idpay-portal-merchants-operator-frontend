@@ -14,6 +14,8 @@ variables:
   # global variables
   vite_bonus_elettrodomestici_2025_id: '$(BONUS_ELETTRODOMESTICI_2025_ID)'
   vite_bonus_decoder_2026_id: '$(BONUS_DECODER_2026_ID)'
+  vite_bonus_valore_2027_id: '$(BONUS_VALORE_2027_ID)'
+
   
   react_app_pagopa_help_email: '$(REACT_APP_ASSISTANCE_EMAIL)'
   REACT_APP_ONE_TRUST_BASE_URL_GLOBAL: https://cdn.cookielaw.org
@@ -313,6 +315,7 @@ stages:
 
               VITE_BONUS_ELETTRODOMESTICI_2025_ID: '$(vite_bonus_elettrodomestici_2025_id)'
               VITE_BONUS_DECODER_2026_ID: '$(vite_bonus_decoder_2026_id)'
+              VITE_BONUS_VALORE_2027_ID: '$(vite_bonus_valore_2027_id)'
 
           - bash: |
               printf "$EXECUTION_ID\n$(git name-rev --name-only FETCH_HEAD) $(git rev-parse HEAD)" > $(System.DefaultWorkingDirectory)/dist/build.info
