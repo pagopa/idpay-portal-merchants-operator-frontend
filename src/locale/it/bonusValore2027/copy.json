@@ -10,7 +10,7 @@
             "noTransactions": "Non ci sono transazioni per questa iniziativa",
             "tableTitle": "Buoni sconto",
             "tableHeaders": {
-                "additionalProperties": "Elettrodomestico",
+                "additionalProperties": "Prodotto",
                 "trxChargeDate": "Data e ora",
                 "fiscalCode": "Beneficiario",
                 "effectiveAmountCents": "Totale spesa",
