@@ -5,21 +5,58 @@ import { getInitiativeProductsList, previewPayment } from '../../services/mercha
 
 const mockNavigate = vi.fn();
 
+const mockFormFields = [
+  {
+    key: 'fullProductName',
+    field: 'product',
+    required: true,
+    title: 'pages.acceptDiscount.formFields.product.title',
+    label: 'pages.acceptDiscount.formFields.product.label',
+    placeholder: 'pages.acceptDiscount.formFields.product.placeholder',
+    type: 'autocomplete',
+    apiFields: ['gtinCode', 'productName'],
+  },
+  {
+    field: 'amountCents',
+    required: true,
+    title: 'pages.acceptDiscount.formFields.amountCents.title',
+    description: 'pages.acceptDiscount.formFields.amountCents.description',
+    placeholder: 'pages.acceptDiscount.formFields.amountCents.placeholder',
+    type: 'amount',
+    apiFields: ['amountCents'],
+  },
+  {
+    field: 'discountCode',
+    required: true,
+    title: 'pages.acceptDiscount.formFields.discountCode.title',
+    description: 'pages.acceptDiscount.formFields.discountCode.description',
+    label: 'pages.acceptDiscount.formFields.discountCode.label',
+    placeholder: 'pages.acceptDiscount.formFields.discountCode.placeholder',
+    type: 'text',
+    apiFields: ['discountCode'],
+  },
+];
+
 vi.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
   useParams: () => ({ initiativeId: 'test-initiative-123' }),
   generatePath: (path: string, params: Record<string, string>) => `${path}/${params.initiativeId}`,
 }));
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
+vi.mock('../../hooks/useScopedTranslation', () => ({
+  useScopedTranslation: () => ({
     t: (key: string) => key,
+    config: () => mockFormFields,
   }),
 }));
 
 vi.mock('../../services/merchantService', () => ({
   getInitiativeProductsList: vi.fn(),
   previewPayment: vi.fn(),
+}));
+
+vi.mock('../../services/analyticsService', () => ({
+  trackAnalytics: vi.fn(),
 }));
 
 vi.mock('../../components/Autocomplete/AutocompleteComponent', () => ({
@@ -29,8 +66,8 @@ vi.mock('../../components/Autocomplete/AutocompleteComponent', () => ({
         data-testid="autocomplete-input"
         value={value ? value.productName : ''}
         onChange={(e) => {
-          onChangeDebounce(e.target.value);
-          onChange({ gtinCode: 'GTIN123', productName: e.target.value });
+          onChangeDebounce?.(e.target.value);
+          onChange?.({ gtinCode: 'GTIN123', productName: e.target.value });
         }}
       />
       {inputError && <span data-testid="autocomplete-error">Product Error</span>}
@@ -99,7 +136,7 @@ describe('AcceptDiscount Component', () => {
 
     const inputs = screen.getAllByRole('textbox');
     expect(inputs[0]).toHaveValue('Saved Product');
-    expect(inputs[1]).toHaveValue('25,5');
+    expect(inputs[1]).toHaveValue('25,50');
     expect(inputs[2]).toHaveValue('SAVED_CODE_123');
   });
 
@@ -114,7 +151,7 @@ describe('AcceptDiscount Component', () => {
     });
   });
 
-  it('restricts invalid decimal input formats for totalAmount', () => {
+  it('restricts invalid decimal input formats for amountCents', () => {
     render(<AcceptDiscount />);
 
     const inputs = screen.getAllByRole('textbox');
@@ -139,7 +176,7 @@ describe('AcceptDiscount Component', () => {
   it('fetches products list on typing in autocomplete', async () => {
     vi.mocked(getInitiativeProductsList).mockResolvedValueOnce({
       content: [{ gtinCode: '111', productName: 'Fetched Product' }],
-    });
+    } as never);
 
     render(<AcceptDiscount />);
 
@@ -169,7 +206,7 @@ describe('AcceptDiscount Component', () => {
 
   it('submits valid form data, sets sessionStorage, and navigates', async () => {
     const mockResponse = { id: 'preview-1', amountCents: 1000 };
-    vi.mocked(previewPayment).mockResolvedValueOnce(mockResponse);
+    vi.mocked(previewPayment).mockResolvedValueOnce(mockResponse as never);
 
     render(<AcceptDiscount />);
 
@@ -185,9 +222,9 @@ describe('AcceptDiscount Component', () => {
 
     await waitFor(() => {
       expect(previewPayment).toHaveBeenCalledWith('test-initiative-123', {
-        productGtin: 'GTIN123',
+        gtinCode: 'GTIN123',
         productName: 'Sample Item',
-        amountCents: 1000,
+        amountCents: '10,00',
         discountCode: 'DISCOUNT20',
       });
       expect(sessionStorage.getItem('discountCoupon')).not.toBeNull();
@@ -301,13 +338,13 @@ describe('AcceptDiscount Component', () => {
   it('opens and closes exit modal upon user interactions', async () => {
     render(<AcceptDiscount />);
 
-    const backBtn = screen.getByText('Indietro');
+    const backBtn = screen.getByRole('button', { name: 'commons.backBtn' });
     fireEvent.click(backBtn);
 
     expect(screen.getByTestId('modal-component')).toBeInTheDocument();
 
-    const returnBtn = screen.getByText('Torna indietro');
-    fireEvent.click(returnBtn);
+    const cancelBtn = screen.getByRole('button', { name: 'commons.cancelBtn' });
+    fireEvent.click(cancelBtn);
 
     expect(screen.queryByTestId('modal-component')).not.toBeInTheDocument();
   });
@@ -322,7 +359,7 @@ describe('AcceptDiscount Component', () => {
 
     expect(screen.getByTestId('modal-component')).toBeInTheDocument();
 
-    const exitBtn = screen.getByText('Esci');
+    const exitBtn = screen.getByRole('button', { name: 'commons.exitBtn' });
     fireEvent.click(exitBtn);
 
     expect(sessionStorage.getItem('discountCoupon')).toBeNull();

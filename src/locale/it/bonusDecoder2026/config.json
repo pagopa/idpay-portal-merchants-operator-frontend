@@ -745,6 +745,46 @@
                     }
                 }
             ]
+        },
+        "acceptDiscount": {
+            "formFields": [
+                {
+                    "key": "fullProductName",
+                    "field": "product",
+                    "required": true,
+                    "title": "pages.acceptDiscount.formFields.product.title",
+                    "label": "pages.acceptDiscount.formFields.product.label",
+                    "placeholder": "pages.acceptDiscount.formFields.product.placeholder",
+                    "type": "autocomplete",
+                    "apiFields": [
+                        "gtinCode",
+                        "productName"
+                    ]
+                },
+                {
+                    "field": "amountCents",
+                    "required": true,
+                    "title": "pages.acceptDiscount.formFields.amountCents.title",
+                    "description": "pages.acceptDiscount.formFields.amountCents.description",
+                    "placeholder": "pages.acceptDiscount.formFields.amountCents.placeholder",
+                    "type": "amount",
+                    "apiFields": [
+                        "amountCents"
+                    ]
+                },
+                {
+                    "field": "discountCode",
+                    "required": true,
+                    "title": "pages.acceptDiscount.formFields.discountCode.title",
+                    "description": "pages.acceptDiscount.formFields.discountCode.description",
+                    "label": "pages.acceptDiscount.formFields.discountCode.label",
+                    "placeholder": "pages.acceptDiscount.formFields.discountCode.placeholder",
+                    "type": "text",
+                    "apiFields": [
+                        "discountCode"
+                    ]
+                }
+            ]
         }
     }
 }
