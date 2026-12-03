@@ -15,7 +15,8 @@ const WithInitiativeGuard: React.FC<Props> = ({ children, route }) => {
     const { initiativeId } = useParams()
     const { config } = useScopedTranslation()
     const forbiddenRoutes = config<Array<string>>('commons.permissions.closedRoutes')
-    const availableRoutes = config<Array<string>>('routes')
+    const initiativeRoutes = config<Array<string>>('routes')
+    const commonRoutes = config<Array<string>>('commons.routes')
     const dispatch = useAppDispatch()
     const selectedInitiative = useAppSelector((state) => currentInitiativeSelector(state, initiativeId));
     const { isActionPermitted } = useInitiativeStatusAction(initiativeId);
@@ -28,8 +29,9 @@ const WithInitiativeGuard: React.FC<Props> = ({ children, route }) => {
 
     useEffect(() => {
         const isForbidden = (initiativeId && !selectedInitiative) || (!isActionPermitted && isMatched)
+        const availableRoutes = [...initiativeRoutes, ...commonRoutes]
         setIsValidRoute(isForbidden ? false : availableRoutes.includes(route))
-    }, [availableRoutes, initiativeId, isActionPermitted, isMatched, route, selectedInitiative]);
+    }, [commonRoutes, initiativeId, initiativeRoutes, isActionPermitted, isMatched, route, selectedInitiative]);
 
     if (!isValidRoute) {
         return (<Navigate to={ROUTES.INITIATIVES_LIST} replace />);
