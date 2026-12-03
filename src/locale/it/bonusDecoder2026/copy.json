@@ -4,9 +4,7 @@
         "categories": {
             "ds": "Satellitare",
             "dt": "Terrestre",
-            "dtc": "Terrestre via cavo",
-            "dts": "Terrestre e Satellitare",
-            "dtsc": "Terrestre, Satellitare e via cavo"
+            "dts": "Terrestre e Satellitare"
         }
     },
     "pages": {

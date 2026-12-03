@@ -5,6 +5,7 @@ import SideNavItem from './SideNavItem';
 import { generatePath, useLocation, useNavigate } from 'react-router-dom';
 import { useScopedTranslation } from '../../hooks/useScopedTranslation';
 import { PointOfSaleInitiativeDetailedDTO } from '../../api/generated/data-contracts';
+import { useMemo } from 'react';
 
 type Props = {
     item: PointOfSaleInitiativeDetailedDTO;
@@ -15,12 +16,12 @@ type Props = {
 export const SideNavAccordion = ({ item, isOpen, defaultOpen }: Props) => {
     const navigate = useNavigate();
     const location = useLocation();
-    const { t, config: initiativeConfig } = useScopedTranslation();
+    const { t, config: initiativeConfig } = useScopedTranslation(item?.initiativeId);
     const routes = initiativeConfig<Array<string>>("routes");
     const { initiativeId, initiativeName } = item;
     const capitalLetters = initiativeName.split('').filter((letter) => letter.match(/[A-Z]/)).join('')
     const isAccordionExpanded = location.pathname.includes(`/${initiativeId}`) || defaultOpen
-    const filteredRoutes = config.filter(({ key }) => routes.includes(key))
+    const filteredRoutes = useMemo(() => routes ? config.filter(({ key }) => routes.includes(key)) : [], [routes])
 
     return (
         <Accordion
@@ -32,7 +33,7 @@ export const SideNavAccordion = ({ item, isOpen, defaultOpen }: Props) => {
                 '&:before': { backgroundColor: '#fff' },
                 width: '100%'
             }}
-            onChange={() => navigate(generatePath(filteredRoutes[0].route, { initiativeId: initiativeId }), { replace: true })}
+            onChange={() => !!filteredRoutes.length && navigate(generatePath(filteredRoutes[0].route, { initiativeId: initiativeId }), { replace: true })}
             data-testid="accordion-click-test"
         >
             <AccordionSummary
@@ -51,7 +52,7 @@ export const SideNavAccordion = ({ item, isOpen, defaultOpen }: Props) => {
             </AccordionSummary>
             <AccordionDetails sx={{ p: 0 }}>
                 <List disablePadding>
-                    {filteredRoutes.map(({ key, title, route, icon, dataTestId }) => {
+                    {filteredRoutes?.map(({ key, title, route, icon, dataTestId }) => {
                         const path = generatePath(route, { initiativeId: initiativeId })
                         return <SideNavItem
                             key={key}

@@ -1,11 +1,9 @@
 {
     "routes": [
-        "initiativeOverview",
         "acceptDiscount",
         "summaryAcceptDiscount",
         "purchaseManagement",
         "refundManagement",
-        "profile",
         "products",
         "reverse",
         "refund",
