@@ -9,11 +9,11 @@ export const initiativeConfigMap = {
   [BONUS_VALORE_2027]: 'bonusValore2027'
 }
 
-export const useScopedTranslation = () => {
-    const { initiativeId } = useParams();
+export const useScopedTranslation = (initiativeId?: string) => {
+    const { initiativeId: currentInitiativeId } = useParams();
     const { t: translation } = useTranslation()
 
-    const namespace = initiativeConfigMap?.[initiativeId]
+    const namespace = initiativeConfigMap?.[initiativeId ?? currentInitiativeId]
 
     const existentNamespaces = {
         copy: i18n.hasResourceBundle(DEFAULT_LANG, `${namespace}/copy`) ? `${namespace}/copy` : 'default/copy',

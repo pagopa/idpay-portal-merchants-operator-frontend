@@ -12,6 +12,10 @@
                 "modifyDocument"
             ]
         },
+        "routes": [
+            "initiativeOverview",
+            "profile"
+        ],
         "templates": {
             "transactions": {
                 "purchaseStatus": [
