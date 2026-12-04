@@ -536,6 +536,34 @@
                     }
                 }
             ]
+        },
+        "acceptDiscount": {
+            "formFields": [
+                {
+                    "field": "amountCents",
+                    "required": true,
+                    "title": "pages.acceptDiscount.formFields.amountCents.title",
+                    "description": "pages.acceptDiscount.formFields.amountCents.description",
+                    "label": "pages.acceptDiscount.formFields.amountCents.label",
+                    "placeholder": "pages.acceptDiscount.formFields.amountCents.placeholder",
+                    "type": "amount",
+                    "apiFields": [
+                        "amountCents"
+                    ]
+                },
+                {
+                    "field": "discountCode",
+                    "required": true,
+                    "title": "pages.acceptDiscount.formFields.discountCode.title",
+                    "description": "pages.acceptDiscount.formFields.discountCode.description",
+                    "label": "pages.acceptDiscount.formFields.discountCode.label",
+                    "placeholder": "pages.acceptDiscount.formFields.discountCode.placeholder",
+                    "type": "text",
+                    "apiFields": [
+                        "discountCode"
+                    ]
+                }
+            ]
         }
     }
 }

@@ -134,3 +134,22 @@ export type FilterConfigDef = {
   inputProps?: Record<string, unknown>;
   options?: Array<Record<string, string>>;
 }
+
+export type PreviewPaymentParams = {
+  gtinCode: string;
+  productName: string;
+  amountCents: string;
+  discountCode: string;
+}
+
+export type FormFieldsConfigDef = {
+  field?: string;
+  type?: "autocomplete" | "amount" | "text";
+  key?: string;
+  required?: boolean;
+  title?: string;
+  description?: string;
+  label?: string;
+  placeholder?: string;
+  apiFields?: Array<string>;
+}
