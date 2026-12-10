@@ -23,6 +23,28 @@
                 "value": "DTS",
                 "label": "templates.categories.dts"
             }
+        ],
+        "refundStatus": [
+            {
+                "value": "CANCELLED",
+                "label": "commons.statusEnum.transaction.cancelled"
+            },
+            {
+                "value": "REFUNDED",
+                "label": "commons.statusEnum.transaction.refunded"
+            },
+            {
+                "value": "REWARDED",
+                "label": "commons.statusEnum.transaction.rewarded"
+            },
+            {
+                "value": "INVOICED",
+                "label": "commons.statusEnum.transaction.invoiced"
+            },
+            {
+                "value": "REVOKED",
+                "label": "pages.refundManagement.revoked"
+            }
         ]
     },
     "pages": {
@@ -521,7 +543,7 @@
                         "id": "status",
                         "type": "select",
                         "label": "pages.refundManagement.filters.status",
-                        "template": "commons.templates.transactions.refundStatus",
+                        "template": "templates.refundStatus",
                         "context": "commons.statusEnum.transaction"
                     }
                 ],
