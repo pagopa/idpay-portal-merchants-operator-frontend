@@ -26,7 +26,7 @@ export const renderText = ({text, tooltip, bold}: {text: string, tooltip?: boole
 }
 
 export function getStatusChip(t: any, status: string) {
-  const statusMap: Record<string, { label: string; backgroundColor: string; color: string }> = {
+  const statusMap: Record<string, { label: string; backgroundColor: string; color: string; border?: string }> = {
     AUTHORIZED: {
       label: t('pages.refundManagement.authorized'),
       backgroundColor: '#EEEEEE !important',
@@ -57,6 +57,12 @@ export function getStatusChip(t: any, status: string) {
       backgroundColor: '#E1F5FE !important',
       color: '#215C76 !important',
     },
+    REVOKED: {
+      label: t('pages.refundManagement.revoked'),
+      backgroundColor: '#FFFFFF !important',
+      color: '#17324D !important',
+      border: '1px solid rgba(0, 0, 0, 0.23)',
+    },
   };
 
   const config = statusMap[status] ?? {
@@ -72,6 +78,7 @@ export function getStatusChip(t: any, status: string) {
       sx={{
         backgroundColor: config.backgroundColor,
         color: config.color,
+        ...(config.border && { border: config.border }),
       }}
     />
   );
