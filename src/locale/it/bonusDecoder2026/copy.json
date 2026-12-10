@@ -236,6 +236,25 @@
                 "title": "Vuoi uscire?",
                 "description": "Tutte le informazioni che hai inserito andranno perse. Se vuoi accettare il buono sconto in un secondo momento, dovrai chiedere al tuo cliente di ripresentare il codice."
             }
+        },
+        "summaryAcceptDiscount": {
+            "title": "Riepilogo",
+            "subtitle": "Rivedi qui le informazioni di questa transazione.",
+            "alert": "Ricordati di verificare che il Codice Fiscale sul voucher corrisponda a quello riportato sulla tessera sanitaria del richiedente.",
+            "verifiedIdentity": "Identità verificata tramite IO",
+            "beneficiaryData": "Dati beneficiario",
+            "discountCodeSummary": "Riepilogo buono",
+            "fields": {
+                "fiscalCode": "Codice Fiscale",
+                "product": "Prodotto",
+                "discountCode": "Codice sconto",
+                "emissionDate": "Data di emissione",
+                "amountToDiscount": "Importo da scontare",
+                "discount": "Sconto",
+                "totalAmount": "Spesa finale",
+                "status": "Stato"
+            },
+            "toBeAuthorized": "Da autorizzare"
         }
     }
 }
