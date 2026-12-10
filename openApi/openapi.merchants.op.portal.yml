@@ -2133,6 +2133,7 @@ components:
             - CANCELLED
             - REFUNDED
             - INVOICED
+            - REVOKED
         rewardBatchTrxStatus:
           type: string
           nullable: true
@@ -2143,6 +2144,7 @@ components:
             - SUSPENDED
             - APPROVED
             - REJECTED
+            - REVOKED
         channel:
           type: string
           description: "ENG: Channel from which the transaction takes place - IT: Canale da cui avviene la transazione"
@@ -3150,6 +3152,7 @@ components:
           - CANCELLED
           - REFUNDED
           - INVOICED
+          - REVOKED
     sort_trx_processed_query:
       name: sort
       in: query

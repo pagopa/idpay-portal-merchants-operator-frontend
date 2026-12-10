@@ -101,6 +101,7 @@
             "refunded": "Stornato",
             "rewarded": "Rimborso richiesto",
             "invoiced": "Preso in carico",
+            "revoked": "Decaduta",
             "authorized": "Da autorizzare",
             "captured": "Fattura da caricare",
             "tableTitle": "Transazioni",
@@ -145,6 +146,7 @@
                     "cancelled": "Nota di credito",
                     "refunded": "Nota di credito",
                     "invoiced": "Fattura",
+                    "revoked": "Fattura",
                     "authorized": "Fattura"
                 },
                 "documentNumber": {
@@ -152,6 +154,7 @@
                     "cancelled": "Numero nota di credito",
                     "refunded": "Numero nota di credito",
                     "invoiced": "Numero fattura",
+                    "revoked": "Numero fattura",
                     "authorized": "Numero fattura"
                 },
                 "transactionId": "ID transazione",
