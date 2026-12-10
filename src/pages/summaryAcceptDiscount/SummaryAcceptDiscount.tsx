@@ -2,36 +2,43 @@ import {
   Box,
   Grid,
   Typography,
-  Chip,
   Button,
   CircularProgress,
   Backdrop,
   Alert,
-  Stack,
 } from '@mui/material';
 import { theme } from '@pagopa/mui-italia';
-import { useTranslation } from 'react-i18next';
 import BreadcrumbsBox from '../../components/BreadcrumbsBox/BreadcrumbsBox';
 import { TitleBox } from '@pagopa/selfcare-common-frontend/lib';
 import { generatePath, useNavigate, useParams } from 'react-router-dom';
 import { authPaymentBarCode } from '../../services/merchantService';
 import ROUTES from '../../routes';
 import { useEffect, useState } from 'react';
-import { MISSING_DATA_PLACEHOLDER, PAYMENT_ERROR_MESSAGES } from '../../utils/constants';
+import { PAYMENT_ERROR_MESSAGES } from '../../utils/constants';
 import AlertComponent from '../../components/Alert/AlertComponent';
 import { utilsStore } from '../../store/utilsStore';
-import VerifiedIcon from '@mui/icons-material/Verified';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
+import InfoIcon from '@mui/icons-material/Info';
 import { useAutoResetBanner } from '../../hooks/useAutoResetBanner';
 import { trackAnalytics } from '../../services/analyticsService';
+import { useScopedTranslation } from '../../hooks/useScopedTranslation';
+import { SummarySectionConfigDef } from '../../utils/types';
+import type { PreviewPaymentResponseV2DTO } from '../../api/generated/data-contracts';
+import SummaryDiscountCard from './SummaryDiscountCard';
 
 const SummaryAcceptDiscount = () => {
   const { initiativeId } = useParams();
-  const [summaryDataObj, setSummaryDataObj] = useState<any>(null);
+  const [summaryDataObj, setSummaryDataObj] = useState<PreviewPaymentResponseV2DTO | null>(null);
   const [errorAlert, setErrorAlert] = useState(false);
   const [errorAlertMsg, setErrorAlertMsg] = useState('')
   const [authorizeIsLoading, setAuthorizeIsLoading] = useState(false);
-  const { t } = useTranslation();
+  const { t, config } = useScopedTranslation();
+  const sections = config<Array<SummarySectionConfigDef>>('pages.summaryAcceptDiscount.sections');
+  const expirationAlert = config<boolean>('pages.summaryAcceptDiscount.expirationAlert');
+  const expirationDate = new Date(summaryDataObj?.trxEndDate ?? '');
+  const durationMinutes = Math.ceil(
+    (expirationDate.getTime() - new Date(summaryDataObj?.trxDate ?? '').getTime()) / 60_000
+  );
   const navigate = useNavigate();
   const setTransactionAuthorized = utilsStore((state) => state.setTransactionAuthorized);
   useAutoResetBanner([[errorAlert, setErrorAlert]]);
@@ -87,20 +94,43 @@ const SummaryAcceptDiscount = () => {
                   path: generatePath(ROUTES.ACCEPT_DISCOUNT, { initiativeId: initiativeId }),
                 },
                 {
-                  label: t('pages.acceptDiscount.summary'),
+                  label: t('pages.summaryAcceptDiscount.title'),
                   path: generatePath(ROUTES.ACCEPT_DISCOUNT_SUMMARY, { initiativeId: initiativeId }),
                 },
               ]}
             />
             <TitleBox
-              title={t('pages.acceptDiscount.summary')}
+              title={t('pages.summaryAcceptDiscount.title')}
               mtTitle={2}
               variantTitle="h4"
-              subTitle={t('pages.acceptDiscount.reviewTransactionInfo')}
+              subTitle={t('pages.summaryAcceptDiscount.subtitle')}
               variantSubTitle="body2"
             />
           </Box>
-          {summaryDataObj?.extendedAuthorization === true && (
+          {expirationAlert && durationMinutes > 0 && (
+            <Alert
+              icon={<InfoIcon />}
+              severity="info"
+              variant="outlined"
+              sx={{
+                backgroundColor: theme.palette.info[100],
+                '& .MuiAlert-icon': { color: theme.palette.info[850] },
+              }}
+            >
+              {t('pages.summaryAcceptDiscount.expirationAlert', {
+                duration: durationMinutes.toLocaleString('it-IT', {
+                  style: 'unit', unit: 'minute', unitDisplay: 'long',
+                }),
+                hour: expirationDate.toLocaleTimeString('it-IT', {
+                  hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome',
+                }),
+                date: expirationDate.toLocaleDateString('it-IT', {
+                  day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Rome',
+                }),
+              })}
+            </Alert>
+          )}
+          {!expirationAlert && summaryDataObj?.extendedAuthorization === true && (
             <Alert
               icon={<WarningAmberIcon />}
               severity="warning"
@@ -123,234 +153,15 @@ const SummaryAcceptDiscount = () => {
             </Alert>
           )}
           <Grid container spacing={2} sx={{ maxWidth: '920px' }} mt={2}>
-            <Grid size={{ xs: 12, md: 12, lg: 12 }}>
-              <Box
-                sx={{
-                  backgroundColor: theme.palette.background.paper,
-                  borderRadius: '4px',
-                }}
-                py={3}
-                px={3}
-              >
-                <Grid container spacing={2}>
-                  <Grid
-                    size={{ xs: 12, md: 12, lg: 12 }}
-                    sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
-                  >
-                    <Typography
-                      variant="body1"
-                      fontWeight={theme.typography.fontWeightBold}
-                      sx={{ textTransform: 'uppercase' }}
-                    >
-                      {t('pages.acceptDiscount.beneficiaryData')}
-                    </Typography>
-                    {summaryDataObj?.extendedAuthorization === false && (
-                      <Chip
-                        label="Identità verificata tramite IO"
-                        size="small"
-                        icon={<VerifiedIcon sx={{ color: '#0073E6 !important' }} />}
-                      />
-                    )}
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 12, lg: 12 }}>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontWeight: theme.typography.fontWeightRegular,
-                        color: theme.palette.text.secondary,
-                      }}
-                    >
-                      {t('pages.acceptDiscount.fiscalCode')}
-                    </Typography>
-                    <Stack direction="row" spacing={1}>
-                      <Typography
-                        variant="body1"
-                        sx={{
-                          fontWeight: theme.typography.fontWeightMedium,
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        {summaryDataObj?.userId}
-                      </Typography>
-                      {summaryDataObj?.extendedAuthorization === false && (
-                        <VerifiedIcon sx={{ color: '#0073E6 !important' }} fontSize="small" />
-                      )}
-                    </Stack>
-                  </Grid>
-                </Grid>
-              </Box>
-            </Grid>
-            <Grid size={{ xs: 12, md: 12, lg: 12 }}>
-              <Box
-                sx={{
-                  backgroundColor: theme.palette.background.paper,
-                  borderRadius: '4px',
-                }}
-                py={3}
-                px={3}
-              >
-                <Grid container spacing={2}>
-                  <Grid size={{ xs: 12, md: 12, lg: 12 }}>
-                    <Typography
-                      variant="body1"
-                      fontWeight={theme.typography.fontWeightBold}
-                      sx={{ textTransform: 'uppercase' }}
-                    >
-                      {t('pages.acceptDiscount.discountCodeSummary')}
-                    </Typography>
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 12, lg: 12 }}>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontWeight: theme.typography.fontWeightRegular,
-                        color: theme.palette.text.secondary,
-                      }}
-                    >
-                      {t('pages.acceptDiscount.product')}
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      sx={{ fontWeight: theme.typography.fontWeightMedium }}
-                    >
-                      {summaryDataObj?.additionalProperties?.productName ?? MISSING_DATA_PLACEHOLDER}
-                    </Typography>
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 12, lg: 12 }}>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontWeight: theme.typography.fontWeightRegular,
-                        color: theme.palette.text.secondary,
-                      }}
-                    >
-                      {t('pages.acceptDiscount.discountCode')}
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontWeight: theme.typography.fontWeightMedium,
-                        textTransform: 'uppercase',
-                      }}
-                    >
-                      {summaryDataObj?.trxCode ?? MISSING_DATA_PLACEHOLDER}
-                    </Typography>
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 12, lg: 12 }}>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontWeight: theme.typography.fontWeightRegular,
-                        color: theme.palette.text.secondary,
-                      }}
-                    >
-                      {t('pages.acceptDiscount.emissionDate')}
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      sx={{ fontWeight: theme.typography.fontWeightMedium }}
-                    >
-                      {summaryDataObj
-                        ? new Date(summaryDataObj?.trxDate).toLocaleDateString('it-IT')
-                        : MISSING_DATA_PLACEHOLDER}
-                    </Typography>
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 12, lg: 12 }}>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontWeight: theme.typography.fontWeightRegular,
-                        color: theme.palette.text.secondary,
-                      }}
-                    >
-                      {t('pages.acceptDiscount.amountToDiscount')}
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      sx={{ fontWeight: theme.typography.fontWeightMedium }}
-                    >
-                      {summaryDataObj?.originalAmountCents ||
-                        summaryDataObj?.originalAmountCents === 0
-                        ? (Number(summaryDataObj?.originalAmountCents) / 100).toLocaleString(
-                          'it-IT',
-                          {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          }
-                        ) + ' €'
-                        : MISSING_DATA_PLACEHOLDER}
-                    </Typography>
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 12, lg: 12 }}>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontWeight: theme.typography.fontWeightRegular,
-                        color: theme.palette.text.secondary,
-                      }}
-                    >
-                      {t('pages.acceptDiscount.discount')}
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      sx={{ fontWeight: theme.typography.fontWeightMedium }}
-                    >
-                      {summaryDataObj?.rewardCents || summaryDataObj?.rewardCents === 0
-                        ? (Number(summaryDataObj?.rewardCents) / 100).toLocaleString('it-IT', {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        }) + ' €'
-                        : MISSING_DATA_PLACEHOLDER}
-                    </Typography>
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 12, lg: 12 }}>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontWeight: theme.typography.fontWeightRegular,
-                        color: theme.palette.text.secondary,
-                      }}
-                    >
-                      {t('pages.acceptDiscount.totalAmount')}
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      sx={{ fontWeight: theme.typography.fontWeightMedium }}
-                    >
-                      {summaryDataObj?.residualAmountCents ||
-                        summaryDataObj?.residualAmountCents === 0
-                        ? (Number(summaryDataObj?.residualAmountCents) / 100).toLocaleString(
-                          'it-IT',
-                          {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          }
-                        ) + ' €'
-                        : MISSING_DATA_PLACEHOLDER}
-                    </Typography>
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 12, lg: 12 }}>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontWeight: theme.typography.fontWeightRegular,
-                        color: theme.palette.text.secondary,
-                      }}
-                    >
-                      {t('pages.acceptDiscount.status')}
-                    </Typography>
-                    <Chip
-                      label={t('pages.acceptDiscount.toBeAuthorized')}
-                      sx={{ marginTop: '10px' }}
-                    />
-                  </Grid>
-                </Grid>
-              </Box>
-            </Grid>
+            {sections.map((section) => (
+              <Grid key={section.id} size={12}>
+                <SummaryDiscountCard section={section} data={summaryDataObj} />
+              </Grid>
+            ))}
           </Grid>
           <Box display={'flex'} justifyContent={'space-between'} gap={2} mt={4}>
             <Button variant="outlined" onClick={() => navigate(generatePath(ROUTES.ACCEPT_DISCOUNT, { initiativeId: initiativeId }))}>
-              {'Indietro'}
+              {t('commons.backBtn')}
             </Button>
             <Button variant="contained" onClick={handleAuthorizeDiscount}>
               {t('pages.acceptDiscount.title')}
