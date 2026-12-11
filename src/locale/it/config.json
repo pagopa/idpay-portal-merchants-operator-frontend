@@ -83,6 +83,11 @@
                 "invoiced": {
                     "label": "commons.statusEnum.transaction.invoiced",
                     "color": "info"
+                },
+                "revoked": {
+                    "label": "pages.refundManagement.revoked",
+                    "color": "default",
+                    "variant": "outlined"
                 }
             }
         },

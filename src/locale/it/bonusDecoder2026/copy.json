@@ -11,6 +11,7 @@
         "purchaseManagement": {
             "title": "Gestione acquisti",
             "subtitle": "Gestisci e verifica gli acquisti degli utenti effettuati con il Bonus Decoder",
+            "ctaLabel": "Accetta buono sconto",
             "noTransactions": "Non ci sono transazioni per questa iniziativa",
             "tableTitle": "Buoni sconto",
             "tableHeaders": {
@@ -100,6 +101,7 @@
             "refunded": "Stornato",
             "rewarded": "Rimborso richiesto",
             "invoiced": "Preso in carico",
+            "revoked": "Decaduta",
             "authorized": "Da autorizzare",
             "captured": "Fattura da caricare",
             "tableTitle": "Transazioni",
@@ -144,6 +146,7 @@
                     "cancelled": "Nota di credito",
                     "refunded": "Nota di credito",
                     "invoiced": "Fattura",
+                    "revoked": "Fattura",
                     "authorized": "Fattura"
                 },
                 "documentNumber": {
@@ -151,6 +154,7 @@
                     "cancelled": "Numero nota di credito",
                     "refunded": "Numero nota di credito",
                     "invoiced": "Numero fattura",
+                    "revoked": "Numero fattura",
                     "authorized": "Numero fattura"
                 },
                 "transactionId": "ID transazione",
@@ -203,6 +207,37 @@
                 "brand": "Marca",
                 "model": "Modello",
                 "productCode": "Codice prodotto"
+            }
+        },
+        "acceptDiscount": {
+            "title": "Accetta buono sconto",
+            "subtitle": "Compila i campi per accettare i buoni sconto ed usufruire dell' iniziativa.",
+            "errorAlert": "Non è stato possibile finalizzare l'operazione. Riprova.",
+            "formFields": {
+                "product": {
+                    "title": "Seleziona il prodotto a cui applicare lo sconto",
+                    "label": "Seleziona il prodotto",
+                    "placeholder": "Cerca",
+                    "feedbackMessages": {
+                        "emptyText": "Nessun risultato",
+                        "loadingText": "Caricamento..."
+                    }
+                },
+                "amountCents": {
+                    "title": "Qual è l'importo totale della spesa?",
+                    "description": "Inserisci l'importo totale della spesa, ci servirà per calcolare lo sconto massimo applicabile.",
+                    "placeholder": "Importo"
+                },
+                "discountCode": {
+                    "title": "Qual è il codice sconto?",
+                    "description": "Inserisci il codice sconto generato dal cliente. Se il codice viene generato su IO, è dinamico e scade dopo 15 minuti.\nSe è scaduto, chiedi al cliente di generare un nuovo codice dall’app IO.",
+                    "label": "Inserisci codice sconto",
+                    "placeholder": "Codice sconto"
+                }
+            },
+            "modal": {
+                "title": "Vuoi uscire?",
+                "description": "Tutte le informazioni che hai inserito andranno perse. Se vuoi accettare il buono sconto in un secondo momento, dovrai chiedere al tuo cliente di ripresentare il codice."
             }
         }
     }

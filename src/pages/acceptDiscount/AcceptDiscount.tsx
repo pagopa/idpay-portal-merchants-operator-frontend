@@ -2,8 +2,6 @@ import {
   Box,
   Button,
   Grid,
-  InputAdornment,
-  TextField,
   Backdrop,
   CircularProgress,
   Typography,
@@ -11,60 +9,93 @@ import {
 import BreadcrumbsBox from '../../components/BreadcrumbsBox/BreadcrumbsBox';
 import { TitleBox } from '@pagopa/selfcare-common-frontend/lib';
 import AcceptDiscountCard from './AcceptDiscountCard';
-import { useTranslation } from 'react-i18next';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import ModalComponent from '../../components/Modal/ModalComponent';
-import { PAYMENT_ERROR_MESSAGES, REQUIRED_FIELD_ERROR } from '../../utils/constants';
+import { PAYMENT_ERROR_MESSAGES } from '../../utils/constants';
 import { getInitiativeProductsList, previewPayment } from '../../services/merchantService';
-import Autocomplete from '../../components/Autocomplete/AutocompleteComponent';
-import { ProductDTO } from '../../api/generated/data-contracts';
 import AlertComponent from '../../components/Alert/AlertComponent';
 import { generatePath, useNavigate, useParams } from 'react-router-dom';
-import EuroIcon from '@mui/icons-material/Euro';
 import ROUTES from '../../routes';
 import { trackAnalytics } from '../../services/analyticsService';
-
-interface FormData {
-  product: ProductDTO | null;
-  totalAmount: string;
-  discountCode: string;
-}
-
-interface FormErrors {
-  product?: boolean;
-  totalAmount?: boolean;
-  discountCode?: string;
-  discountCodeWrong?: boolean;
-}
+import { useScopedTranslation } from '../../hooks/useScopedTranslation';
+import { FormFieldsConfigDef, PreviewPaymentParams } from '../../utils/types';
+import { renderFormFields } from './renderFormFields';
 
 const AcceptDiscount = () => {
-  const { t } = useTranslation();
+  const { t, config } = useScopedTranslation();
   const { initiativeId } = useParams();
   const [modalIsOpen, setModalIsOpen] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
-  const [formData, setFormData] = useState<FormData>({
-    product: null,
-    totalAmount: '',
-    discountCode: '',
-  });
-  const [productsList, setProductsList] = useState<unknown[]>([]);
-  const [isExpenditureFocused, setIsExpenditureFocused] = useState(false);
+  const [options, setOptions] = useState([])
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [formData, setFormData] = useState({});
   const [errorAlert, setErrorAlert] = useState(false);
   const [errorAlertMessage, setErrorAlertMessage] = useState('pages.acceptDiscount.errorAlert');
   const [previewIsLoading, setPreviewIsLoading] = useState(false);
+  const fields = useMemo(() => config<Array<FormFieldsConfigDef>>('pages.acceptDiscount.formFields'), [config])
 
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (sessionStorage.getItem('discountCoupon')) {
-      const discountCoupon = JSON.parse(sessionStorage.getItem('discountCoupon')!);
-      setFormData({
-        product: discountCoupon.product,
-        totalAmount: (discountCoupon.originalAmountCents / 100).toString().replace('.', ','),
-        discountCode: discountCoupon.trxCode,
-      });
+  const fetchProductsList = async (fullProductName?: string) => {
+    try {
+      const { content } = await getInitiativeProductsList(initiativeId, { fullProductName, size: 50 });
+      setOptions(content);
+    } catch {
+      setOptions([]);
     }
-  }, []);
+  };
+
+  const onFormDataChange = <T,>(field: string, value: T) => setFormData((prev) => ({ ...prev, [field]: value }))
+
+  const onExit = () => {
+    sessionStorage.removeItem('discountCoupon');
+    navigate(generatePath(ROUTES.BUY_MANAGEMENT, { initiativeId: initiativeId }));
+  };
+
+  const onConfirm = async () => {
+    const errors = fields.reduce((acc, { field }) =>
+      ({ ...acc, ...(!formData?.[field] && { [field]: t('validation.requiredField') }) }), {})
+
+    const isValid = !Object.keys(errors).length
+
+    setFieldErrors(errors as Record<string, string>)
+    if (!isValid) {
+      trackAnalytics("couponInvalidCodeError", { reason: `Empty fields: ${Object.keys(errors)}` })
+      return
+    }
+    setPreviewIsLoading(true);
+    try {
+      const data = fields.reduce((acc, { field, apiFields }) => {
+        return {
+          ...acc, ...apiFields.reduce((acc, apiField) => {
+            return { ...acc, [apiField]: formData?.[field]?.[apiField] || formData?.[field] }
+          }, {})
+        }
+      }, {})
+
+      const response = await previewPayment(initiativeId, data as PreviewPaymentParams);
+
+      sessionStorage.setItem(
+        'discountCoupon',
+        JSON.stringify({ ...response, ...formData })
+      );
+
+      navigate(generatePath(ROUTES.ACCEPT_DISCOUNT_SUMMARY, { initiativeId: initiativeId }));
+
+    } catch (error) {
+      const errorCode: string = error?.response?.data?.code;
+
+      if (PAYMENT_ERROR_MESSAGES?.[errorCode]) {
+        setFieldErrors((prev) => ({ ...prev, discountCode: t(PAYMENT_ERROR_MESSAGES?.[errorCode]) }));
+        setPreviewIsLoading(false);
+      } else {
+        setErrorAlertMessage('pages.acceptDiscount.errorAlert');
+        setErrorAlert(true);
+      }
+      trackAnalytics("couponInvalidCodeError", { reason: errorCode })
+    } finally {
+      setPreviewIsLoading(false);
+    }
+  }
 
   useEffect(() => {
     if (errorAlert) {
@@ -75,121 +106,18 @@ const AcceptDiscount = () => {
     }
   }, [errorAlert]);
 
-  const fetchProductsList = async (fullProductName?: string) => {
-    try {
-      const { content } = await getInitiativeProductsList(initiativeId, { fullProductName, size: 50 });
-      setProductsList([...content]);
-    } catch {
-      setProductsList([]);
+
+  useEffect(() => {
+    if (sessionStorage.getItem('discountCoupon')) {
+      const discountCoupon = JSON.parse(sessionStorage.getItem('discountCoupon'));
+      const formattedCoupon = {
+        ...discountCoupon,
+        amountCents: (discountCoupon.originalAmountCents / 100).toFixed(2).replace('.', ','),
+        discountCode: discountCoupon.trxCode,
+      }
+      setFormData(fields.reduce((acc, { field }) => ({ ...acc, [field]: formattedCoupon?.[field] }), {}));
     }
-  };
-
-  const handleValidateData = async () => {
-    const errors = {
-      ...(!formData.product && { product: true }),
-      ...(!formData.discountCode && { discountCode: REQUIRED_FIELD_ERROR }),
-      ...(!formData.totalAmount && { totalAmount: true }),
-    }
-    const isValid = !Object.keys(errors).length
-    setFieldErrors(errors)
-    if (!isValid) {
-      trackAnalytics("couponInvalidCodeError", { reason: `Empty fields: ${Object.keys(errors)}` })
-      return
-    }
-    setPreviewIsLoading(true);
-    try {
-      const response = await previewPayment(initiativeId, {
-        productGtin: formData.product!.gtinCode!,
-        productName: formData.product!.productName!,
-        amountCents: Math.round(Number(formData.totalAmount.replace(',', '.')) * 100),
-        discountCode: formData.discountCode.trim()!,
-      });
-      sessionStorage.setItem(
-        'discountCoupon',
-        JSON.stringify({ ...response, product: formData.product })
-      );
-      navigate(generatePath(ROUTES.ACCEPT_DISCOUNT_SUMMARY, { initiativeId: initiativeId }));
-    } catch (error) {
-      const errorCode: string = error?.response?.data?.code;
-      if (PAYMENT_ERROR_MESSAGES?.[errorCode]) {
-        setFieldErrors({ discountCode: PAYMENT_ERROR_MESSAGES?.[errorCode] });
-        setPreviewIsLoading(false);
-      } else {
-        setErrorAlertMessage('pages.acceptDiscount.errorAlert');
-        setErrorAlert(true);
-      }
-      trackAnalytics("couponInvalidCodeError", { reason: errorCode })
-    } finally {
-      setPreviewIsLoading(false);
-    }
-  };
-
-  const handleFieldChange = (field: keyof FormData, value: string | ProductDTO): void => {
-    const newValue = value;
-    if (field === 'totalAmount' && typeof newValue === 'string') {
-      if (newValue === '') {
-        setFormData((prev) => ({
-          ...prev,
-          [field]: newValue,
-        }));
-        return;
-      }
-
-      const parts = newValue.split(',');
-      if (parts.length > 2) {
-        return;
-      }
-
-      const integerPart = parts[0];
-      const decimalPart = parts[1] ?? '';
-
-      if (integerPart && integerPart.split('').some((ch) => ch < '0' || ch > '9')) {
-        return;
-      }
-
-      if (
-        decimalPart.length > 2 ||
-        decimalPart.split('').some((ch) => ch < '0' || ch > '9') ||
-        integerPart?.length > 5
-      ) {
-        return;
-      }
-
-      if (
-        (newValue === '0' && newValue?.length === 1) ||
-        (newValue === ',' && newValue?.length === 1)
-      ) {
-        return;
-      }
-
-      setFormData((prev) => ({
-        ...prev,
-        [field]: newValue,
-      }));
-    } else {
-      setFormData((prev) => ({
-        ...prev,
-        [field]: newValue,
-      }));
-    }
-  };
-
-  const handleChangeAutocomplete = (value: string) => {
-    fetchProductsList(value);
-  };
-
-  const handleExpenditureFocus = () => {
-    setIsExpenditureFocused(true);
-  };
-
-  const handleExpenditureBlur = () => {
-    setIsExpenditureFocused(false);
-  };
-
-  const handleExitPage = () => {
-    sessionStorage.removeItem('discountCoupon');
-    navigate(generatePath(ROUTES.BUY_MANAGEMENT, { initiativeId: initiativeId }));
-  };
+  }, []);
 
   return (
     <>
@@ -218,103 +146,35 @@ const AcceptDiscount = () => {
             />
           </Box>
           <Grid container spacing={2} mb={3}>
-            <Grid size={{ xs: 12, md: 12, lg: 12 }}>
-              <AcceptDiscountCard
-                titleBox={t('pages.acceptDiscount.selectProduct')}
-                inputTitle={t('pages.acceptDiscount.selectProductTitle')}
-              >
-                <Autocomplete
-                  mpTitle='name:select-product'
-                  required
-                  options={productsList as ProductDTO[]}
-                  onChangeDebounce={(value) => handleChangeAutocomplete(value)}
-                  onChange={(productObj) => handleFieldChange('product', productObj)}
-                  inputError={!!fieldErrors.product}
-                  value={formData.product}
-                  width="86%"
-                />
-              </AcceptDiscountCard>
-            </Grid>
-            <Grid size={{ xs: 12, md: 12, lg: 12 }}>
-              <AcceptDiscountCard
-                titleBox={t('pages.acceptDiscount.expenseAmount')}
-                subTitleBox={t('pages.acceptDiscount.insertAmount')}
-              >
-                <TextField
-                  required
-                  variant="outlined"
-                  label={t('pages.acceptDiscount.expenditureAmount')}
-                  size="small"
-                  value={formData.totalAmount}
-                  onFocus={handleExpenditureFocus}
-                  onBlur={handleExpenditureBlur}
-                  sx={{
-                    '& .MuiFormLabel-root.Mui-error': {
-                      color: '#5C6E82 !important',
-                    },
-                  }}
-                  error={!!fieldErrors.totalAmount}
-                  helperText={fieldErrors.totalAmount ? REQUIRED_FIELD_ERROR : ''}
-                  onChange={(e) => handleFieldChange('totalAmount', e.target.value)}
-                  slotProps={{
-                    htmlInput: {
-                      className: 'name:expenditure-amount-field'
-                    },
-                    input: {
-                      startAdornment:
-                        isExpenditureFocused || formData.totalAmount ? (
-                          <InputAdornment position="start">
-                            <EuroIcon fontSize="small" />
-                          </InputAdornment>
-                        ) : null,
-                    },
-                    inputLabel: {
-                      shrink: Boolean(isExpenditureFocused || formData.totalAmount),
-                    },
-                  }}
-                />
-              </AcceptDiscountCard>
-            </Grid>
-            <Grid size={{ xs: 12, md: 12, lg: 12 }}>
-              <AcceptDiscountCard
-                titleBox={t('pages.acceptDiscount.whatDiscountCode')}
-                subTitleBox={t('pages.acceptDiscount.insertDiscountCode')
-                  .split('\n')
-                  .map((line, i) => (
-                    <div key={i}>{line}</div>
-                  ))}
-                inputTitle={'Inserisci codice sconto'}
-              >
-                <TextField
-                  required
-                  variant="outlined"
-                  label={t('pages.acceptDiscount.discountCode')}
-                  size="small"
-                  value={formData.discountCode}
-                  sx={{
-                    mt: 2,
-                    '& .MuiFormLabel-root.Mui-error': {
-                      color: '#5C6E82 !important',
-                    },
-                  }}
-                  error={!!fieldErrors.discountCode}
-                  helperText={t(fieldErrors.discountCode)}
-                  onChange={(e) => handleFieldChange('discountCode', e.target.value)}
-                  slotProps={{
-                    htmlInput: {
-                      className: 'name:discount-code-field'
-                    }
-                  }}
-                />
-              </AcceptDiscountCard>
-            </Grid>
+            {!!fields?.length && fields?.map(({ key, field, type, required, title, description, label, placeholder, apiFields }) => {
+              const formFieldProps = {
+                key,
+                options,
+                field,
+                required,
+                value: formData?.[field],
+                error: fieldErrors?.[field],
+                onChange: onFormDataChange,
+                onChangeDebounce: fetchProductsList,
+                apiFields,
+                placeholder: t(placeholder)
+              }
+              return <Grid key={field} size={{ xs: 12, md: 12, lg: 12 }}>
+                <AcceptDiscountCard
+                  titleBox={t(title)}
+                  subTitleBox={t(description)}
+                  inputTitle={t(label)}
+                >
+                  {renderFormFields?.[type](formFieldProps)}
+                </AcceptDiscountCard>
+              </Grid>
+            })}
           </Grid>
-
           <Box display={'flex'} justifyContent={'space-between'} gap={2} mt={4}>
             <Button variant="outlined" onClick={() => setModalIsOpen(true)}>
-              {'Indietro'}
+              {t('commons.backBtn')}
             </Button>
-            <Button variant="contained" onClick={handleValidateData}>
+            <Button variant="contained" onClick={onConfirm}>
               {t('commons.continueBtn')}
             </Button>
           </Box>
@@ -325,10 +185,10 @@ const AcceptDiscount = () => {
             </Box>
             <Box display={'flex'} justifyContent={'flex-end'} gap={2} mt={1}>
               <Button variant="outlined" onClick={() => setModalIsOpen(false)}>
-                {'Torna indietro'}
+                {t('commons.cancelBtn')}
               </Button>
-              <Button variant="contained" onClick={handleExitPage}>
-                {'Esci'}
+              <Button variant="contained" onClick={onExit}>
+                {t('commons.exitBtn')}
               </Button>
             </Box>
           </ModalComponent>

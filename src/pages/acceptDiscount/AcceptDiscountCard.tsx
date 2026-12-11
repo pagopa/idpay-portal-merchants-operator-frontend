@@ -28,9 +28,9 @@ export default function AcceptDiscountCard({ titleBox, children, subTitleBox, in
         />
       </Box>
       <Box>
-        <Typography variant="body1" fontWeight={theme.typography.fontWeightBold}>
+        {inputTitle && <Typography sx={{mb: 2}} variant="body1" fontWeight={theme.typography.fontWeightBold}>
           {inputTitle}
-        </Typography>
+        </Typography>}
         {children}
       </Box>
     </Box>

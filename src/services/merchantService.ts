@@ -17,12 +17,17 @@ export const getInitiativeProductsList = async (initiativeId: string, params: Ge
 
 export const previewPayment = async (initiativeId: string,
   params: {
-    productGtin: string;
+    gtinCode: string;
     productName: string;
-    amountCents: number;
+    amountCents: string;
     discountCode: string;
   }): Promise<PreviewPaymentDTO> => {
-  return MerchantApi.previewPayment(initiativeId, params);
+  const formattedParams = {
+    ...params,
+    productGtin: params.gtinCode,
+    amountCents: Math.round(Number(params.amountCents.replace(',', '.')) * 100)
+  }
+  return MerchantApi.previewPayment(initiativeId, formattedParams);
 };
 
 export const authPaymentBarCode = async (initiativeId: string,
