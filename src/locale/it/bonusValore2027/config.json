@@ -564,6 +564,53 @@
                     ]
                 }
             ]
+        },
+        "summaryAcceptDiscount": {
+            "expirationAlert": true,
+            "sections": [
+                {
+                    "id": "beneficiary",
+                    "title": "pages.summaryAcceptDiscount.beneficiaryData",
+                    "verified": true,
+                    "fields": [
+                        {
+                            "field": "userId",
+                            "label": "pages.summaryAcceptDiscount.fields.fiscalCode",
+                            "type": "text",
+                            "uppercase": true,
+                            "verified": true
+                        }
+                    ]
+                },
+                {
+                    "id": "discount",
+                    "title": "pages.summaryAcceptDiscount.discountCodeSummary",
+                    "fields": [
+                        {
+                            "field": "trxCode",
+                            "label": "pages.summaryAcceptDiscount.fields.discountCode",
+                            "type": "text",
+                            "uppercase": true
+                        },
+                        {
+                            "field": "trxDate",
+                            "label": "pages.summaryAcceptDiscount.fields.emissionDate",
+                            "type": "date"
+                        },
+                        {
+                            "field": "originalAmountCents",
+                            "label": "pages.summaryAcceptDiscount.fields.amount",
+                            "type": "euro"
+                        },
+                        {
+                            "field": "status",
+                            "label": "pages.summaryAcceptDiscount.fields.status",
+                            "type": "chip",
+                            "valueKey": "pages.summaryAcceptDiscount.toBeAuthorized"
+                        }
+                    ]
+                }
+            ]
         }
     }
 }

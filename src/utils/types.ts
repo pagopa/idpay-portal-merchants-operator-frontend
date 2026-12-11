@@ -153,3 +153,20 @@ export type FormFieldsConfigDef = {
   placeholder?: string;
   apiFields?: Array<string>;
 }
+
+export type SummaryFieldConfigDef = {
+  field: string;
+  source?: 'additionalProperties';
+  label: string;
+  type: 'text' | 'date' | 'euro' | 'chip';
+  valueKey?: string;
+  uppercase?: boolean;
+  verified?: boolean;
+}
+
+export type SummarySectionConfigDef = {
+  id: string;
+  title: string;
+  verified?: boolean;
+  fields: Array<SummaryFieldConfigDef>;
+}
