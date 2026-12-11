@@ -709,7 +709,7 @@
                     "placeholder": "pages.acceptDiscount.formFields.product.placeholder",
                     "type": "autocomplete",
                     "apiFields": [
-                        "productGtin",
+                        "gtinCode",
                         "productName"
                     ]
                 },
