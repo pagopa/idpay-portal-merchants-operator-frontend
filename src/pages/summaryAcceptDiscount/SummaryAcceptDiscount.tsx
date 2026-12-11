@@ -23,12 +23,12 @@ import { useAutoResetBanner } from '../../hooks/useAutoResetBanner';
 import { trackAnalytics } from '../../services/analyticsService';
 import { useScopedTranslation } from '../../hooks/useScopedTranslation';
 import { SummarySectionConfigDef } from '../../utils/types';
-import type { PreviewPaymentResponseV2DTO } from '../../api/generated/data-contracts';
+import { PreviewPaymentResponseV3DTO } from '../../api/generated/data-contracts';
 import SummaryDiscountCard from './SummaryDiscountCard';
 
 const SummaryAcceptDiscount = () => {
   const { initiativeId } = useParams();
-  const [summaryDataObj, setSummaryDataObj] = useState<PreviewPaymentResponseV2DTO | null>(null);
+  const [summaryDataObj, setSummaryDataObj] = useState<PreviewPaymentResponseV3DTO | null>(null);
   const [errorAlert, setErrorAlert] = useState(false);
   const [errorAlertMsg, setErrorAlertMsg] = useState('')
   const [authorizeIsLoading, setAuthorizeIsLoading] = useState(false);
