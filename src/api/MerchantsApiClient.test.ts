@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import type { RequestParams } from './generated/http-client';
 const mockGet = vi.fn();
 const mockPut = vi.fn();
 const mockPost = vi.fn();
@@ -32,8 +33,13 @@ vi.mock('./generated/Initiatives', () => ({
     getTransactionPreviewPdf = (initiativeId: string, trxCode: string) => mockGet(`/initiatives/${initiativeId}/transactions/${trxCode}/preview-pdf`);
     downloadInvoiceFile = (initiativeId: string, pointOfSaleId: string, trxId: string) =>
       mockGet(`/initiatives/${initiativeId}/${pointOfSaleId}/transactions/${trxId}/download`);
-    previewPayment = (initiativeId: string, code: string, body: Record<string, unknown>) =>
-      mockPut(`/initiatives/${initiativeId}/transactions/bar-code/${code}/preview`, body);
+    previewPayment = (
+      initiativeId: string,
+      code: string,
+      body: Record<string, unknown>,
+      params?: RequestParams
+    ) =>
+      mockPut(`/initiatives/${initiativeId}/transactions/bar-code/${code}/preview`, body, params);
     authPaymentBarCode = (initiativeId: string, trxCode: string, body: Record<string, unknown>) =>
       mockPut(`/initiatives/${initiativeId}/transactions/bar-code/${trxCode}/authorize`, body);
     capturePayment = (initiativeId: string, trxCode: string) =>
@@ -116,7 +122,7 @@ describe('MerchantApi', () => {
       const result = await MerchantApi.getInitiativeProducts('init-123', {
         page: 1,
         size: 10,
-        status: 'ACTIVE',
+        status: 'APPROVED',
         eprelCode: undefined,
       });
 
@@ -124,7 +130,7 @@ describe('MerchantApi', () => {
         params: {
           page: 1,
           size: 10,
-          status: 'ACTIVE',
+          status: 'APPROVED',
         },
       });
 
@@ -139,14 +145,22 @@ describe('MerchantApi', () => {
   });
 
   describe('previewPayment', () => {
-    it('should call PUT /transactions/bar-code/:code/preview with correct payload', async () => {
+    it('should request V3 with the correct payload and return trxEndDate unchanged', async () => {
       const mockData = {
         productGtin: '123456789',
         productName: 'Test Product',
         amountCents: 1000,
         discountCode: 'DISCOUNT123',
       };
-      const mockResponse = { data: { previewed: true } };
+      const mockResponse = {
+        data: {
+          trxCode: mockData.discountCode,
+          originalAmountCents: mockData.amountCents,
+          rewardCents: 200,
+          residualAmountCents: 800,
+          trxEndDate: '2026-12-12T10:00:00Z',
+        },
+      };
       mockPut.mockResolvedValue(mockResponse);
 
       const result = await MerchantApi.previewPayment('init-1', mockData);
@@ -159,9 +173,12 @@ describe('MerchantApi', () => {
             productName: mockData.productName,
           },
           amountCents: mockData.amountCents,
+        },
+        {
+          headers: { 'X-API-Version': '3' },
         }
       );
-      expect(result).toEqual(mockResponse.data);
+      expect(result).toBe(mockResponse.data);
     });
   });
 
@@ -170,6 +187,7 @@ describe('MerchantApi', () => {
       const params = {
         trxCode: 'TRX123',
         amountCents: 500,
+        idTrxAcquirer: 'ACQUIRER123',
         additionalProperties: {},
       };
       const mockResponse = { data: { authorized: true } };
@@ -179,7 +197,7 @@ describe('MerchantApi', () => {
 
       expect(mockPut).toHaveBeenCalledWith(`/initiatives/init-1/transactions/bar-code/${params.trxCode}/authorize`, {
         amountCents: params.amountCents,
-        idTrxAcquirer: undefined,
+        idTrxAcquirer: params.idTrxAcquirer,
         additionalProperties: params.additionalProperties,
       });
       expect(result).toEqual(mockResponse.data);
@@ -245,11 +263,11 @@ describe('MerchantApi', () => {
       const queryParams = {
         page: 1,
         size: 10,
-        sort: 'DESC',
+        sort: 'trxChargeDate, desc',
         fiscalCode: 'RSSGNN80A01H501E',
-        status: 'PENDING',
+        status: 'AUTHORIZED',
         productGtin: '1234567890123',
-      };
+      } satisfies Parameters<typeof MerchantApi.getInProgressTransactions>[2];
 
       mockGet.mockResolvedValue(mockSuccessResponse);
 
@@ -382,7 +400,7 @@ describe('MerchantApi', () => {
       const apiError = new Error('404 Not Found from API');
       mockPost.mockRejectedValue(apiError);
 
-      await expect(MerchantApi.invoiceTransactionApi('init-123', trxId, testFile)).rejects.toThrow(
+      await expect(MerchantApi.invoiceTransactionApi('init-123', trxId, testFile, 'DOC789')).rejects.toThrow(
         '404 Not Found from API'
       );
     });
