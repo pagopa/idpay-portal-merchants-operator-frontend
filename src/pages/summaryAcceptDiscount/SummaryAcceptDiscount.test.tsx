@@ -163,16 +163,18 @@ describe('SummaryAcceptDiscount', () => {
     expect(screen.getByText('Identità verificata tramite IO')).toBeInTheDocument();
     expect(screen.getByText(coupon.trxCode)).toBeInTheDocument();
     expect(screen.getByText(/^0?4\/12\/2026$/)).toBeInTheDocument();
-    expect(screen.getByText('Importo')).toBeInTheDocument();
+    expect(screen.getByText('Totale della spesa')).toBeInTheDocument();
+    expect(screen.getByText('Importo buono')).toBeInTheDocument();
+    expect(screen.getByText('Resta da pagare')).toBeInTheDocument();
     expect(screen.getByText('100,00 €')).toBeInTheDocument();
+      expect(screen.getByText('25,00 €')).toBeInTheDocument();
+      expect(screen.getByText('75,00 €')).toBeInTheDocument();
     expect(screen.getByText('Da autorizzare')).toBeInTheDocument();
     expect(screen.queryByText('Prodotto')).not.toBeInTheDocument();
     expect(screen.queryByText('Prodotto di prova')).not.toBeInTheDocument();
     expect(screen.queryByText('Importo da scontare')).not.toBeInTheDocument();
     expect(screen.queryByText('Sconto')).not.toBeInTheDocument();
     expect(screen.queryByText('Spesa finale')).not.toBeInTheDocument();
-    expect(screen.queryByText('25,00 €')).not.toBeInTheDocument();
-    expect(screen.queryByText('75,00 €')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Accetta codice' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Accetta codice' })).toHaveAttribute(
       'href',
