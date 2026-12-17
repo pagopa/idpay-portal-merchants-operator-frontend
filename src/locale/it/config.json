@@ -5,13 +5,17 @@
                 "PUBLISHED"
             ],
             "closedRoutes": [
-                "ACCEPT_DISCOUNT",
-                "ACCEPT_DISCOUNT_SUMMARY",
-                "REVERSE",
-                "REFUND",
-                "MODIFY_DOCUMENT"
+                "acceptDiscount",
+                "summaryAcceptDiscount",
+                "reverse",
+                "refund",
+                "modifyDocument"
             ]
         },
+        "routes": [
+            "initiativeOverview",
+            "profile"
+        ],
         "templates": {
             "transactions": {
                 "purchaseStatus": [
@@ -79,6 +83,11 @@
                 "invoiced": {
                     "label": "commons.statusEnum.transaction.invoiced",
                     "color": "info"
+                },
+                "revoked": {
+                    "label": "pages.refundManagement.revoked",
+                    "color": "default",
+                    "variant": "outlined"
                 }
             }
         },

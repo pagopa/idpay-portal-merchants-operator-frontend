@@ -5,6 +5,8 @@ import App from './App';
 import ROUTES from './routes';
 import { useAppSelector } from './redux/hooks';
 import { getInitiativesList } from './services/merchantService';
+import { setInitiativesList } from './redux/slices/initiativesSlice';
+import { initI18n } from './locale';
 import { useAuth } from './contexts/AuthContext';
 import useTCAgreement from './hooks/useTCAgreement';
 
@@ -25,7 +27,7 @@ vi.mock('./utils/helpers.tsx', () => ({
 }));
 
 const mockInitiatives = [
-  { initiativeId: 'Init-1', initiativeName: 'Home Appliances Bonus', startDate: '2025' }
+  { initiativeId: 'Init-1', initiativeName: 'Home Appliances Bonus', startDate: '2025' },
 ];
 
 const mockDispatch = vi.fn();
@@ -86,10 +88,10 @@ vi.mock('./pages/tos/TOS.tsx', () => ({ default: () => <div>TermsOfServicePage</
 vi.mock('./pages/modifyDocument/ModifyDocument.tsx', () => ({ default: () => <div>ModifyDocumentPage</div> }));
 vi.mock('./pages/TOSAcceptance/TOSAcceptance.tsx', () => ({ default: () => <div>TOSAcceptancePage</div> }));
 
-describe('App routing', () => {
+describe('App routing and initialization', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    
+
     vi.mocked(useAuth).mockReturnValue({
       isAuthenticated: true,
       token: 'fake-jwt-token',
@@ -107,13 +109,40 @@ describe('App routing', () => {
 
   const renderWithRoute = (route: string) => {
     window.history.pushState({}, '', route);
-    
+
     return render(
       <MemoryRouter initialEntries={[route]}>
         <App />
       </MemoryRouter>
     );
   };
+
+  it('initializes i18n with empty array when user is not authenticated', async () => {
+    vi.mocked(useAuth).mockReturnValue({
+      isAuthenticated: false,
+      token: null,
+    } as any);
+
+    renderWithRoute(ROUTES.PRIVACY_POLICY);
+
+    await waitFor(() => {
+      expect(initI18n).toHaveBeenCalledWith([]);
+    });
+    expect(getInitiativesList).not.toHaveBeenCalled();
+    expect(await screen.findByText('PrivacyPolicyPage')).toBeInTheDocument();
+  });
+
+  it('initializes i18n with empty array when getInitiativesList fails', async () => {
+    vi.mocked(getInitiativesList).mockRejectedValueOnce(new Error('Network error'));
+
+    renderWithRoute(ROUTES.INITIATIVES_LIST);
+
+    await waitFor(() => {
+      expect(initI18n).toHaveBeenCalledWith([]);
+    });
+    expect(setInitiativesList).not.toHaveBeenCalled();
+    expect(await screen.findByText('InitiativesListPage')).toBeInTheDocument();
+  });
 
   it('renders TOSAcceptance when isTOSAccepted is false', async () => {
     vi.mocked(useTCAgreement).mockReturnValue({
@@ -150,9 +179,11 @@ describe('App routing', () => {
     expect(screen.getByText('Caricamento...')).toBeInTheDocument();
   });
 
-  it('renders initiativesList', async () => {
+  it('renders initiativesList and dispatches initiatives on successful load', async () => {
     renderWithRoute(ROUTES.INITIATIVES_LIST);
     expect(await screen.findByText('InitiativesListPage')).toBeInTheDocument();
+    expect(mockDispatch).toHaveBeenCalledWith(setInitiativesList(mockInitiatives));
+    expect(initI18n).toHaveBeenCalledWith([undefined]);
   });
 
   it('renders privacy policy (public)', async () => {

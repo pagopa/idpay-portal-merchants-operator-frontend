@@ -21,3 +21,4 @@ export const PAYMENT_ERROR_MESSAGES = {
 
 export const BONUS_ELETTRODOMESTICI_2025 = import.meta.env.VITE_BONUS_ELETTRODOMESTICI_2025_ID;
 export const BONUS_DECODER_2026 = import.meta.env.VITE_BONUS_DECODER_2026_ID;
+export const BONUS_VALORE_2027 = import.meta.env.VITE_BONUS_VALORE_2027_ID;

@@ -49,6 +49,10 @@ export const MerchantApi = {
       productName: params?.productName,
       },
       amountCents: params?.amountCents,
+    }, {
+      headers: {
+        'X-API-Version': '3',
+      },
     }
   );
     return response.data;

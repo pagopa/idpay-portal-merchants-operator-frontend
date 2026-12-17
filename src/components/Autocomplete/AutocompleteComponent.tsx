@@ -3,16 +3,16 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
 import CircularProgress from '@mui/material/CircularProgress';
-import { ProductDTO } from '../../api/generated/data-contracts';
 import { REQUIRED_FIELD_ERROR } from '../../utils/constants';
 import { useTranslation } from 'react-i18next';
 
-type AutocompleteComponentProps = {
-  options: ProductDTO[];
+type AutocompleteComponentProps<T> = {
+  objKey: string;
+  options: Array<T>;
   onChangeDebounce?: (value: string) => void;
   inputError?: boolean;
-  onChange?: (value: ProductDTO | null) => void;
-  value?: ProductDTO | null;
+  onChange?: (value: T | null) => void;
+  value?: T | null;
   width?: string | number;
   required?: boolean;
   mpTitle?: string;
@@ -57,11 +57,12 @@ const listboxSx = {
   },
 };
 
-function getVisibleOptions(loading: boolean, inputValue: string, options: ProductDTO[]) {
+function getVisibleOptions<T>(loading: boolean, inputValue: string, options: Array<T>) {
   return loading ? [] : inputValue.trim().length >= 5 ? options : [];
 }
 
-export default function AutocompleteComponent({
+export default function AutocompleteComponent<T>({
+  objKey,
   required,
   options,
   onChangeDebounce,
@@ -70,22 +71,22 @@ export default function AutocompleteComponent({
   value,
   width,
   mpTitle
-}: AutocompleteComponentProps) {
+}: AutocompleteComponentProps<T>) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [inputValue, setInputValue] = useState(value?.fullProductName || '');
+  const [inputValue, setInputValue] = useState(value?.[objKey] || '');
   const { t } = useTranslation();
 
   const isOptionEqualToValue = useCallback(
-    (option: ProductDTO, value: ProductDTO) => option?.fullProductName === value?.fullProductName,
-    []
+    (option: T, value: T) => option?.[objKey] === value?.[objKey],
+    [objKey]
   );
 
-  const getOptionLabel = useCallback((option: ProductDTO) => option?.fullProductName || '', []);
+  const getOptionLabel = useCallback((option: T) => option?.[objKey] || '', [objKey]);
 
   useEffect(() => {
-    if (value?.fullProductName && value.fullProductName !== inputValue && inputValue === '') {
-      setInputValue(value.fullProductName);
+    if (value?.[objKey] && value?.[objKey] !== inputValue && inputValue === '') {
+      setInputValue(value[objKey]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
@@ -120,7 +121,7 @@ export default function AutocompleteComponent({
   }, [options]);
 
   const handleChange = useCallback(
-    (_: unknown, newValue: ProductDTO | null) => {
+    (_: unknown, newValue: T | null) => {
       if (onChange) {
         onChange(newValue ?? null);
       }
@@ -131,11 +132,11 @@ export default function AutocompleteComponent({
   const handleInputChange = useCallback(
     (_: unknown, newInputValue: string) => {
       setInputValue(newInputValue);
-      if (value && value.fullProductName !== newInputValue.trim() && onChange) {
+      if (value && value?.[objKey] !== newInputValue.trim() && onChange) {
         onChange(null);
       }
     },
-    [onChange, value]
+    [objKey, onChange, value]
   );
 
   const handleBlur = useCallback(() => {
@@ -175,7 +176,7 @@ export default function AutocompleteComponent({
       handleHomeEndKeys
       renderOption={(props, option) =>
         <li {...props} className={`${props.className} name:selected-option`}>
-          {option.fullProductName}
+          {option[objKey]}
         </li>}
       renderInput={(params) => (
         <TextField
@@ -185,7 +186,6 @@ export default function AutocompleteComponent({
           size="small"
           error={inputError}
           helperText={inputError ? REQUIRED_FIELD_ERROR : ''}
-          sx={{ marginTop: 2 }}
           onBlur={handleBlur}
           onPaste={handlePaste}
           slotProps={{

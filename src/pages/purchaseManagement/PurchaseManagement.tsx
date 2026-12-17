@@ -163,7 +163,7 @@ const PurchaseManagement = () => {
           variant: 'contained',
           size: 'small',
           disabled: !isActionPermitted,
-          title: 'Accetta buono sconto',
+          title: t('pages.purchaseManagement.ctaLabel'),
           sx: { textWrap: 'nowrap' },
           startIcon: <QrCodeIcon />,
           onClick: () => {

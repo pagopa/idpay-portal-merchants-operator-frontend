@@ -39,24 +39,25 @@ describe('AutocompleteComponent (core, non-dropdown tests)', () => {
   });
 
   it('renders input and respects width prop', () => {
-    render(<AutocompleteComponent options={mockOptions} value={null} width={350} />);
+    render(<AutocompleteComponent objKey="fullProductName" options={mockOptions} value={null} width={350} />);
     const input = screen.getByLabelText('Cerca');
     expect(input).toBeInTheDocument();
   });
 
-  it('renders with value and updates inputValue if value changes', () => {
+  it('renders with value and updates inputValue when input is empty and value changes', () => {
     const { rerender } = render(
-      <AutocompleteComponent options={mockOptions} value={mockOptions[0]} />
+      <AutocompleteComponent objKey="fullProductName" options={mockOptions} value={mockOptions[0]} />
     );
     const input = screen.getByLabelText('Cerca');
     expect(input).toHaveValue('Option 1 Full');
 
-    rerender(<AutocompleteComponent options={mockOptions} value={mockOptions[1]} />);
+    fireEvent.change(input, { target: { value: '' } });
+    rerender(<AutocompleteComponent objKey="fullProductName" options={mockOptions} value={mockOptions[1]} />);
     expect(input).toHaveValue('Option 2 Full');
   });
 
   it('shows helperText and error style when inputError is true', () => {
-    render(<AutocompleteComponent options={[]} inputError value={null} />);
+    render(<AutocompleteComponent objKey="fullProductName" options={[]} inputError value={null} />);
     const input = screen.getByLabelText('Cerca');
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByText(REQUIRED_FIELD_ERROR)).toBeInTheDocument();
@@ -64,7 +65,12 @@ describe('AutocompleteComponent (core, non-dropdown tests)', () => {
 
   it('calls onChange with null when input changes and previous value existed', () => {
     render(
-      <AutocompleteComponent options={mockOptions} onChange={onChangeMock} value={mockOptions[0]} />
+      <AutocompleteComponent
+        objKey="fullProductName"
+        options={mockOptions}
+        onChange={onChangeMock}
+        value={mockOptions[0]}
+      />
     );
     const input = screen.getByLabelText('Cerca');
     fireEvent.change(input, { target: { value: 'qualcosa di diverso' } });
@@ -74,7 +80,12 @@ describe('AutocompleteComponent (core, non-dropdown tests)', () => {
   it('debounces onChangeDebounce only when input.trim().length >= 5', async () => {
     vi.useFakeTimers();
     render(
-      <AutocompleteComponent options={[]} onChangeDebounce={onChangeDebounceMock} value={null} />
+      <AutocompleteComponent
+        objKey="fullProductName"
+        options={[]}
+        onChangeDebounce={onChangeDebounceMock}
+        value={null}
+      />
     );
     const input = screen.getByLabelText('Cerca');
 
@@ -100,6 +111,7 @@ describe('AutocompleteComponent (core, non-dropdown tests)', () => {
     vi.useFakeTimers();
     render(
       <AutocompleteComponent
+        objKey="fullProductName"
         options={mockOptions}
         onChangeDebounce={onChangeDebounceMock}
         value={null}
@@ -119,7 +131,7 @@ describe('AutocompleteComponent (core, non-dropdown tests)', () => {
   });
 
   it('normalizes input on blur (collapses multiple spaces and trims)', () => {
-    render(<AutocompleteComponent options={mockOptions} value={null} />);
+    render(<AutocompleteComponent objKey="fullProductName" options={mockOptions} value={null} />);
     const input = screen.getByLabelText('Cerca');
 
     fireEvent.change(input, { target: { value: '   Option   1   Full   ' } });
@@ -128,7 +140,7 @@ describe('AutocompleteComponent (core, non-dropdown tests)', () => {
   });
 
   it('normalizes pasted input (collapses spaces and trims)', () => {
-    render(<AutocompleteComponent options={mockOptions} value={null} />);
+    render(<AutocompleteComponent objKey="fullProductName" options={mockOptions} value={null} />);
     const input = screen.getByLabelText('Cerca');
 
     fireEvent.paste(input, {
@@ -142,7 +154,7 @@ describe('AutocompleteComponent (core, non-dropdown tests)', () => {
 
   it('does not throw if onChangeDebounce is not provided', async () => {
     vi.useFakeTimers();
-    render(<AutocompleteComponent options={mockOptions} value={null} />);
+    render(<AutocompleteComponent objKey="fullProductName" options={mockOptions} value={null} />);
     const input = screen.getByLabelText('Cerca');
 
     fireEvent.change(input, { target: { value: 'abcdef' } });

@@ -21,7 +21,7 @@ type Props = {
   item: unknown;
   primaryButton?: ButtonProps;
   secondaryButton?: ButtonProps;
-  invoiceStatus?: 'INVOICED' | 'REWARDED' | 'REFUNDED' | 'CANCELLED';
+  invoiceStatus?: 'INVOICED' | 'REWARDED' | 'REFUNDED' | 'CANCELLED' | 'REVOKED';
   onFileDownloadCallback?: () => void;
 };
 

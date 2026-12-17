@@ -51,11 +51,11 @@ describe('merchantService', () => {
     expect(result).toEqual(response);
   });
 
-  it('previewPayment delegates correctly', async () => {
+  it('previewPayment maps productGtin and converts amountCents from string to cents', async () => {
     const params = {
-      productGtin: '1',
+      gtinCode: '1234567890123',
       productName: 'Test',
-      amountCents: 100,
+      amountCents: '100,90',
       discountCode: 'DISC',
     };
     const response = { trxId: 'T1', finalAmount: 90 };
@@ -64,7 +64,11 @@ describe('merchantService', () => {
 
     const result = await previewPayment('init-123', params);
 
-    expect(MerchantApi.previewPayment).toHaveBeenCalledWith('init-123', params);
+    expect(MerchantApi.previewPayment).toHaveBeenCalledWith('init-123', {
+      ...params,
+      productGtin: '1234567890123',
+      amountCents: 10090,
+    });
     expect(result).toEqual(response);
   });
 
