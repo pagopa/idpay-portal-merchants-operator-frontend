@@ -68,7 +68,7 @@ const Reverse = () => {
       subtitleKey="pages.reverse.subtitle"
       i18nBlockKey="pages.reverse"
       apiCall={apiCall}
-      successStateKey="reverseUploadSuccess"
+      successStateKey="reverseUpload"
       breadcrumbsLabelKey={t('routes.reverse')}
       breadcrumbsProp={breadcrumbsProp}
       manualLink={import.meta.env.VITE_MANUAL_LINK}

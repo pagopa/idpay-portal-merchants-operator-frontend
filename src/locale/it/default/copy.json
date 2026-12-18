@@ -73,9 +73,9 @@
             },
             "feedbackMessages": {
                 "success": {
-                    "transaction": "L'operazione è andata a buon fine.",
-                    "payment": "Il pagamento è stato autorizzato.",
-                    "transactionDelete": "Transazione annullata correttamente.",
+                    "transactionAuthorized": "L'operazione è andata a buon fine.",
+                    "capture": "Il pagamento è stato autorizzato.",
+                    "cancel": "Transazione annullata correttamente.",
                     "refundUpload": "Richiesta inviata correttamente.",
                     "reverseUpload": "Richiesta inviata correttamente."
                 },
@@ -84,7 +84,9 @@
                     "previewPdf": "Si è verificato un errore nel download del PDF, riprova.",
                     "cancel": "Non è stato possibile annullare la transazione. Riprova.",
                     "capture": "Non è stato possibile confermare la transazione. Riprova.",
-                    "reverse": "Non è stato possibile richiedere il rimborso. Riprova."
+                    "reverse": "Non è stato possibile richiedere il rimborso. Riprova.",
+                    "downloadPdf": "Non è stato possibile scaricare il documento. Riprova più tardi.",
+                    "downloadPdfTitle": "Errore download file"
                 }
             }
         },

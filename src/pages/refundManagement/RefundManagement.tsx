@@ -114,7 +114,7 @@ const RefundManagement = () => {
       trxId: selectedTransaction?.id
     }
     navigate(generatePath(ROUTES.REVERSE, replaceValuesObj), {
-      state: { backTo: generatePath(ROUTES.REFUNDS_MANAGEMENT, { initiativeId: initiativeId }) },
+      state: { backTo: generatePath(ROUTES.BUY_MANAGEMENT, { initiativeId: initiativeId }) },
     });
   }, [initiativeId, navigate, selectedTransaction?.id]);
 

@@ -3,7 +3,6 @@
         "acceptDiscount",
         "summaryAcceptDiscount",
         "purchaseManagement",
-        "refundManagement",
         "products",
         "reverse",
         "refund",
@@ -213,7 +212,7 @@
                         "id": "status",
                         "type": "select",
                         "label": "pages.purchaseManagement.filters.status",
-                        "template": "commons.templates.transactions.purchaseStatus",
+                        "template": "commons.templates.transactions.transactionsStatus",
                         "context": "commons.statusEnum.transaction"
                     }
                 ],

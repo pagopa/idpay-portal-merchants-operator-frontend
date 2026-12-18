@@ -27,7 +27,8 @@
         "rewarded": "Rimborso richiesto",
         "invoiced": "Preso in carico",
         "authorized": "Da autorizzare",
-        "captured": "Fattura da caricare"
+        "captured": "Fattura da caricare",
+        "revoked": "Decaduta"
       }
     },
     "discountStatusEnum": {
@@ -74,7 +75,6 @@
       "initiatives": "Iniziative",
       "purchaseManagement": "Gestione acquisti",
       "profile": "Profilo",
-      "refundManagement": "Storico rimborsi",
       "products": "Prodotti"
     },
     "footer": {
@@ -426,8 +426,7 @@
     "number": "Inserisci un numero"
   },
   "routes": {
-    "refundManagement": "Storico rimborsi",
-    "buyManagement": "Gestione acquisti",
+    "purchaseManagement": "Gestione acquisti",
     "reverse": "Storna transazione",
     "refund": "Carica la fattura"
   }

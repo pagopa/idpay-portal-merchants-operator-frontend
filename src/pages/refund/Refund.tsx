@@ -15,7 +15,7 @@ const Refund = () => {
       subtitleKey=""
       i18nBlockKey="pages.refund"
       apiCall={invoiceTransactionApi}
-      successStateKey="refundUploadSuccess"
+      successStateKey="refund"
       breadcrumbsLabelKey={t('routes.refund')}
       breadcrumbsProp={{
         label: t('routes.buyManagement'),

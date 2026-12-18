@@ -3,13 +3,38 @@
         "acceptDiscount",
         "summaryAcceptDiscount",
         "purchaseManagement",
-        "refundManagement",
         "reverse",
         "refund",
         "modifyDocument"
     ],
     "templates": {
-        "categories": []
+        "categories": [],
+        "transactionsStatus": [
+            {
+                "value": "AUTHORIZED",
+                "label": "commons.statusEnum.transaction.authorized"
+            },
+            {
+                "value": "CAPTURED",
+                "label": "commons.statusEnum.transaction.captured"
+            },
+            {
+                "value": "CANCELLED",
+                "label": "commons.statusEnum.transaction.cancelled"
+            },
+            {
+                "value": "REFUNDED",
+                "label": "commons.statusEnum.transaction.refunded"
+            },
+            {
+                "value": "REWARDED",
+                "label": "commons.statusEnum.transaction.rewarded"
+            },
+            {
+                "value": "INVOICED",
+                "label": "commons.statusEnum.transaction.invoiced"
+            }
+        ]
     },
     "pages": {
         "purchaseManagement": {
@@ -52,7 +77,7 @@
                         "id": "status",
                         "type": "select",
                         "label": "pages.purchaseManagement.filters.status",
-                        "template": "commons.templates.transactions.purchaseStatus",
+                        "template": "templates.transactionsStatus",
                         "context": "commons.statusEnum.transaction"
                     }
                 ],
