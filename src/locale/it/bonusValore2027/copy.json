@@ -7,7 +7,7 @@
         "purchaseManagement": {
             "title": "Gestione acquisti",
             "subtitle": "Gestisci e verifica gli acquisti degli utenti effettuati con il Bonus Valore",
-            "ctaLabel": "Accetta codice",
+            "ctaLabel": "Accetta buono sconto",
             "noTransactions": "Non ci sono transazioni per questa iniziativa",
             "tableTitle": "Buoni sconto",
             "tableHeaders": {
@@ -168,7 +168,7 @@
             }
         },
         "acceptDiscount": {
-            "title": "Accetta codice",
+            "title": "Accetta buono sconto",
             "subtitle": "Inserisci il codice mostrato dal cliente nell’app IO.",
             "errorAlert": "Non è stato possibile finalizzare l'operazione. Riprova.",
             "formFields": {
@@ -181,7 +181,7 @@
                 "discountCode": {
                     "title": "Qual è il codice?",
                     "description": "Inserisci il codice generato dal cliente. Il codice è dinamico e scade dopo 5 minuti.  Se è scaduto, chiedi al cliente di generare un nuovo codice dall’app IO.",
-                    "label": "Inserisci il codice",
+                    "label": "Inserisci il codice sconto",
                     "placeholder": "Codice"
                 }
             },
@@ -203,7 +203,10 @@
                 "discountCode": "Codice sconto",
                 "emissionDate": "Data di emissione",
                 "amount": "Importo",
-                "status": "Stato"
+                "status": "Stato",
+                "amountToDiscount": "Totale della spesa",
+                "discount": "Importo buono",
+                "totalAmount": "Resta da pagare"
             },
             "toBeAuthorized": "Da autorizzare"
         }

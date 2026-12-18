@@ -163,18 +163,20 @@ describe('SummaryAcceptDiscount', () => {
     expect(screen.getByText('Identità verificata tramite IO')).toBeInTheDocument();
     expect(screen.getByText(coupon.trxCode)).toBeInTheDocument();
     expect(screen.getByText(/^0?4\/12\/2026$/)).toBeInTheDocument();
-    expect(screen.getByText('Importo')).toBeInTheDocument();
+    expect(screen.getByText('Totale della spesa')).toBeInTheDocument();
+    expect(screen.getByText('Importo buono')).toBeInTheDocument();
+    expect(screen.getByText('Resta da pagare')).toBeInTheDocument();
     expect(screen.getByText('100,00 €')).toBeInTheDocument();
+      expect(screen.getByText('25,00 €')).toBeInTheDocument();
+      expect(screen.getByText('75,00 €')).toBeInTheDocument();
     expect(screen.getByText('Da autorizzare')).toBeInTheDocument();
     expect(screen.queryByText('Prodotto')).not.toBeInTheDocument();
     expect(screen.queryByText('Prodotto di prova')).not.toBeInTheDocument();
     expect(screen.queryByText('Importo da scontare')).not.toBeInTheDocument();
     expect(screen.queryByText('Sconto')).not.toBeInTheDocument();
     expect(screen.queryByText('Spesa finale')).not.toBeInTheDocument();
-    expect(screen.queryByText('25,00 €')).not.toBeInTheDocument();
-    expect(screen.queryByText('75,00 €')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Accetta codice' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Accetta codice' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Accetta buono sconto' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Accetta buono sconto' })).toHaveAttribute(
       'href',
       '/valore/accetta-buono-sconto'
     );
@@ -296,7 +298,7 @@ describe('SummaryAcceptDiscount', () => {
       renderCoupon();
       fireEvent.click(
         screen.getByRole('button', {
-          name: initiativeId === 'valore' ? 'Accetta codice' : 'Accetta buono sconto',
+          name: 'Accetta buono sconto',
         })
       );
 
@@ -315,7 +317,7 @@ describe('SummaryAcceptDiscount', () => {
   it('authorizes Bonus Valore without product data', async () => {
     mocks.initiativeId = 'valore';
     renderCoupon({ trxCode: coupon.trxCode, originalAmountCents: coupon.originalAmountCents });
-    fireEvent.click(screen.getByRole('button', { name: 'Accetta codice' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Accetta buono sconto' }));
     await waitFor(() => expect(mocks.setTransactionAuthorized).toHaveBeenCalledWith(true));
     expect(mocks.authPayment).toHaveBeenCalledWith('valore', {
       trxCode: coupon.trxCode,
@@ -343,7 +345,7 @@ describe('SummaryAcceptDiscount', () => {
         const data = { ...coupon, trxEndDate: '2026-12-04T10:05:00Z' };
         renderCoupon(data);
         fireEvent.click(screen.getByRole('button', {
-          name: initiativeId === 'valore' ? 'Accetta codice' : 'Accetta buono sconto',
+          name: 'Accetta buono sconto',
         }));
 
         expect(await screen.findByText(message)).toBeInTheDocument();
@@ -444,17 +446,16 @@ describe('SummaryAcceptDiscount', () => {
         discountCode: coupon.trxCode,
       });
 
-      const confirmLabel = initiativeId === 'valore' ? 'Accetta codice' : 'Accetta buono sconto';
       const savedAfterEdit = sessionStorage.getItem('discountCoupon');
       mocks.authPayment.mockRejectedValueOnce(new Error('temporary error'));
-      fireEvent.click(screen.getByRole('button', { name: confirmLabel }));
+      fireEvent.click(screen.getByRole('button', { name: 'Accetta buono sconto' }));
       expect(await screen.findByText(
         "Non è stato possibile finalizzare l'operazione. Riprova."
       )).toBeInTheDocument();
       expect(sessionStorage.getItem('discountCoupon')).toBe(savedAfterEdit);
       expect(mocks.setTransactionAuthorized).not.toHaveBeenCalled();
 
-      fireEvent.click(screen.getByRole('button', { name: confirmLabel }));
+      fireEvent.click(screen.getByRole('button', { name: 'Accetta buono sconto' }));
       expect(await screen.findByRole('heading', { name: 'Gestione acquisti' })).toBeInTheDocument();
       expect(mocks.authPayment).toHaveBeenCalledTimes(2);
       expect(mocks.authPayment).toHaveBeenLastCalledWith(initiativeId, {
