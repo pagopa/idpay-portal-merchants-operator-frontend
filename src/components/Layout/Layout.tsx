@@ -29,8 +29,7 @@ const Layout = ({ children }: Props) => {
     ROUTES.INITIATIVES_LIST,
     ROUTES.PROFILE,
     ROUTES.BUY_MANAGEMENT,
-    ROUTES.PRODUCTS,
-    ROUTES.REFUNDS_MANAGEMENT,
+    ROUTES.PRODUCTS
   ]);
 
   return (

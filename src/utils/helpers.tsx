@@ -28,37 +28,37 @@ export const renderText = ({text, tooltip, bold}: {text: string, tooltip?: boole
 export function getStatusChip(t: any, status: string) {
   const statusMap: Record<string, { label: string; backgroundColor: string; color: string; border?: string }> = {
     AUTHORIZED: {
-      label: t('pages.refundManagement.authorized'),
+      label: t('commons.statusEnum.transaction.authorized'),
       backgroundColor: '#EEEEEE !important',
       color: '#17324D !important',
     },
     REFUNDED: {
-      label: t('pages.refundManagement.refunded'),
+      label: t('commons.statusEnum.transaction.refunded'),
       backgroundColor: '#C4DCF5 !important',
       color: '#17324D !important',
     },
     CANCELLED: {
-      label: t('pages.refundManagement.cancelled'),
+      label: t('commons.statusEnum.transaction.cancelled'),
       backgroundColor: '#FFE0E0 !important',
       color: '#761F1F !important',
     },
     CAPTURED: {
-      label: t('pages.refundManagement.captured'),
+      label: t('commons.statusEnum.transaction.captured'),
       backgroundColor: '#FFF5DA !important',
       color: '#614C16 !important',
     },
     REWARDED: {
-      label: t('pages.refundManagement.rewarded'),
+      label: t('commons.statusEnum.transaction.rewarded'),
       backgroundColor: '#E1F4E1 !important',
       color: '#224021 !important',
     },
     INVOICED: {
-      label: t('pages.refundManagement.invoiced'),
+      label: t('commons.statusEnum.transaction.invoiced'),
       backgroundColor: '#E1F5FE !important',
       color: '#215C76 !important',
     },
     REVOKED: {
-      label: t('pages.refundManagement.revoked'),
+      label: t('commons.statusEnum.transaction.revoked'),
       backgroundColor: '#FFFFFF !important',
       color: '#17324D !important',
       border: '1px solid rgba(0, 0, 0, 0.23)',
