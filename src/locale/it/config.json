@@ -18,7 +18,7 @@
         ],
         "templates": {
             "transactions": {
-                "purchaseStatus": [
+                "transactionsStatus": [
                     {
                         "value": "AUTHORIZED",
                         "label": "commons.statusEnum.transaction.authorized"
@@ -26,9 +26,7 @@
                     {
                         "value": "CAPTURED",
                         "label": "commons.statusEnum.transaction.captured"
-                    }
-                ],
-                "refundStatus": [
+                    },
                     {
                         "value": "CANCELLED",
                         "label": "commons.statusEnum.transaction.cancelled"
@@ -44,6 +42,10 @@
                     {
                         "value": "INVOICED",
                         "label": "commons.statusEnum.transaction.invoiced"
+                    },
+                    {
+                        "value": "REVOKED",
+                        "label": "commons.statusEnum.transaction.revoked"
                     }
                 ]
             }
@@ -85,7 +87,7 @@
                     "color": "info"
                 },
                 "revoked": {
-                    "label": "pages.refundManagement.revoked",
+                    "label": "commons.statusEnum.transaction.revoked",
                     "color": "default",
                     "variant": "outlined"
                 }

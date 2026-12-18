@@ -9,7 +9,6 @@ const ROUTES = {
   PRIVACY_POLICY: '/privacy-policy',
   PRODUCTS: '/:initiativeId/prodotti',
   BUY_MANAGEMENT: '/:initiativeId/gestione-acquisti',
-  REFUNDS_MANAGEMENT: '/:initiativeId/gestione-rimborsi',
   PROFILE: '/profilo',
   REVERSE: '/:initiativeId/storna-transazione/:trxId',
   REFUND: '/:initiativeId/richiedi-rimborso/:trxId',

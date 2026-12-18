@@ -15,11 +15,11 @@ const ModifyDocument = () => {
       subtitleKey=""
       i18nBlockKey="pages.modifyDocument"
       apiCall={updateInvoiceTransactionApi}
-      successStateKey="refundUploadSuccess"
+      successStateKey="refund"
       breadcrumbsLabelKey={t('routes.refund')}
       breadcrumbsProp={{
-        label: t('routes.refundManagement'),
-        path: generatePath(ROUTES.REFUNDS_MANAGEMENT, {initiativeId: initiativeId}),
+        label: t('routes.purchaseManagement'),
+        path: generatePath(ROUTES.BUY_MANAGEMENT, {initiativeId: initiativeId}),
       }}
       manualLink={import.meta.env.VITE_MANUAL_LINK}
       styleClass={styles.uploadFileContainer}

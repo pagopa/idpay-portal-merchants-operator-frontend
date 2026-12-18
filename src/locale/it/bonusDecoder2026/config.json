@@ -3,7 +3,6 @@
         "acceptDiscount",
         "summaryAcceptDiscount",
         "purchaseManagement",
-        "refundManagement",
         "products",
         "reverse",
         "refund",
@@ -24,7 +23,15 @@
                 "label": "templates.categories.dts"
             }
         ],
-        "refundStatus": [
+        "transactionsStatus": [
+            {
+                "value": "AUTHORIZED",
+                "label": "commons.statusEnum.transaction.authorized"
+            },
+            {
+                "value": "CAPTURED",
+                "label": "commons.statusEnum.transaction.captured"
+            },
             {
                 "value": "CANCELLED",
                 "label": "commons.statusEnum.transaction.cancelled"
@@ -43,7 +50,7 @@
             },
             {
                 "value": "REVOKED",
-                "label": "pages.refundManagement.revoked"
+                "label": "commons.statusEnum.transaction.revoked"
             }
         ]
     },
@@ -285,7 +292,7 @@
                         "id": "status",
                         "type": "select",
                         "label": "pages.purchaseManagement.filters.status",
-                        "template": "commons.templates.transactions.purchaseStatus",
+                        "template": "templates.transactionsStatus",
                         "context": "commons.statusEnum.transaction"
                     }
                 ],

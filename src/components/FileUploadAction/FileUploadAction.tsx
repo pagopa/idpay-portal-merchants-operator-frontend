@@ -5,11 +5,12 @@ import { TitleBox } from '@pagopa/selfcare-common-frontend/lib';
 import { generatePath, useNavigate, useParams } from 'react-router-dom';
 import ROUTES from '../../routes';
 import { SingleFileInput, theme } from '@pagopa/mui-italia';
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
 import AlertComponent from '../Alert/AlertComponent';
 import { REQUIRED_FIELD_ERROR } from '../../utils/constants.ts';
 import { trimFilename } from '../../utils/helpers.tsx';
+import { utilsStore } from '../../store/utilsStore.ts';
 
 interface BreadcrumbsProps {
   label: string;
@@ -66,6 +67,13 @@ const FileUploadAction: React.FC<FileUploadActionProps> = ({
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const observerRef = useRef(null);
+  const setReverseUpload = utilsStore((state) => state.setReverseUpload);
+  const setRefundUpload = utilsStore((state) => state.setRefundUpload);
+
+  const successMap = useMemo(() => ({
+    refund: () => setRefundUpload(true),
+    reverse: () => setReverseUpload(true)
+  }), [setRefundUpload, setReverseUpload])
 
   const errorMessageMap = {
     PAYMENT_STATUS_NOT_VALID: `${i18nBlockKey}.deniedSentError`,
@@ -157,11 +165,10 @@ const FileUploadAction: React.FC<FileUploadActionProps> = ({
       try {
         await apiCall(initiativeId, trxId, file, docNumber);
         setLoadingFile(false);
-        navigate(breadcrumbsProp?.path, {
-          state: {
-            [successStateKey]: true,
-          },
-        });
+        if (successMap?.[successStateKey]) {
+          successMap[successStateKey]()
+        }
+        navigate(breadcrumbsProp?.path);
       } catch (error) {
         const errorResponseCode = error?.response?.data?.code;
         setErrorAlert({ isOpen: true, message: t(errorMessageMap?.[errorResponseCode] ?? `${i18nBlockKey}.errorAlert`) });
