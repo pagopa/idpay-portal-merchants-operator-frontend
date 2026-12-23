@@ -542,42 +542,15 @@ paths:
               example:
                 code: PAYMENT_GENERIC_ERROR
                 message: A generic error occured
-  /initiatives/{initiativeId}/point-of-sales/{pointOfSaleId}/transactions/processed:
-    get:
-      tags:
-        - transaction
-      summary: "ENG: Returns the list of processed transactions associated to a point of sale - IT: Ritorna la lista delle transazioni processate associate ad un punto vendita"
-      description: "ENG: Returns the list of processed transactions associated to a point of sale - IT: Ritorna la lista delle transazioni processate associate ad un punto vendita"
-      operationId: getPointOfSaleTransactionsProcessed
-      parameters:
-        - $ref: "#/components/parameters/page_query"
-        - $ref: "#/components/parameters/size_query"
-        - $ref: "#/components/parameters/sort_trx_processed_query"
-        - $ref: "#/components/parameters/fiscalCode_query"
-        - $ref: "#/components/parameters/status_trx_processed_query"
-        - $ref: "#/components/parameters/trx_code_query"
-        - $ref: "#/components/parameters/productGtin_query"
-        - $ref: "#/components/parameters/initiativeId_path"
-        - $ref: "#/components/parameters/pointOfSaleId_path"
-      responses:
-        "200":
-          $ref: "#/components/responses/GET_transactions_processed_200_Response"
-        "400":
-          $ref: "#/components/responses/GET_transactions_processed_400_Response"
-        "401":
-          $ref: "#/components/responses/GET_transactions_processed_401_Response"
-        "404":
-          $ref: "#/components/responses/GET_transactions_processed_404_Response"
-        "429":
-          $ref: "#/components/responses/GET_transactions_processed_429_Response"
-        "500":
-          $ref: "#/components/responses/GET_transactions_processed_500_Response"
   /initiatives/{initiativeId}/point-of-sales/{pointOfSaleId}/transactions:
     get:
       tags:
         - transaction
-      summary: "ENG: Returns the list of in progress transactions associated to a point of sale - IT: Ritorna la lista delle transazioni in corso associate ad un punto vendita"
-      description: "ENG: Returns the list of in progress transactions associated to a point of sale - IT: Ritorna la lista delle transazioni in corso associate ad un punto vendita"
+      summary: "ENG: Returns the list of point-of-sale transactions - IT: Ritorna la lista delle transazioni del punto vendita"
+      description: |
+        ENG: Returns the list of point-of-sale transactions. Without X-API-Version or with v1, only AUTHORIZED and CAPTURED transactions are returned by default. With X-API-Version v2, all transaction statuses are included by default.
+
+        IT: Ritorna la lista delle transazioni del punto vendita. Senza X-API-Version o con v1, per default sono restituite solo le transazioni AUTHORIZED e CAPTURED. Con X-API-Version v2, per default sono inclusi tutti gli stati.
       operationId: getPointOfSaleTransactions
       parameters:
         - $ref: "#/components/parameters/page_query"
@@ -587,6 +560,15 @@ paths:
         - $ref: "#/components/parameters/status_trx_in_progress_query"
         - $ref: "#/components/parameters/trx_code_query"
         - $ref: "#/components/parameters/productGtin_query"
+        - name: X-API-Version
+          in: header
+          description: "ENG: Omit or use v1 to preserve the legacy status filter; use v2 to include all transaction statuses - IT: Omettere o usare v1 per mantenere il filtro storico; usare v2 per includere tutti gli stati"
+          required: false
+          schema:
+            type: string
+            enum:
+              - v1
+              - v2
         - $ref: "#/components/parameters/initiativeId_path"
         - $ref: "#/components/parameters/pointOfSaleId_path"
       responses:
@@ -2270,6 +2252,12 @@ components:
           description: "ENG: Reward amount in cents - IT: Premio generato in centesimi"
           minimum: 0
           maximum: 1000000000
+        authorizedAmountCents:
+          type: integer
+          format: int64
+          description: "ENG: Authorized amount in cents - IT: Importo autorizzato in centesimi"
+          minimum: 0
+          maximum: 1000000000
         trxDate:
           type: string
           format: date-time
@@ -2295,6 +2283,22 @@ components:
           enum:
             - AUTHORIZED
             - CAPTURED
+            - REWARDED
+            - CANCELLED
+            - REFUNDED
+            - INVOICED
+            - REVOKED
+        rewardBatchTrxStatus:
+          type: string
+          nullable: true
+          description: "ENG: The status of batch-transaction - IT: Lo stato della transazione-lotto"
+          enum:
+            - TO_CHECK
+            - CONSULTABLE
+            - SUSPENDED
+            - APPROVED
+            - REJECTED
+            - REVOKED
         splitPayment:
           type: boolean
           description: "ENG: TRUE, if the authorized sum is less than the requested sum or FALSE, if the authorized sum is equal to the requested sum - IT: TRUE, se la somma autorizzata è inferiore alla somma richiesta o FALSE, se la somma autorizzata è uguale alla somma richiesta."
@@ -2322,6 +2326,8 @@ components:
           format: uri
           maxLength: 2048
           description: "ENG: Url of the QR code link - IT: Url del QR code"
+        invoiceFile:
+          $ref: "#/components/schemas/InvoiceFileDTO"
         additionalProperties:
           type: object
           additionalProperties:
@@ -2769,92 +2775,6 @@ components:
       headers:
         Access-Control-Allow-Origin:
           $ref: "#/components/headers/Access-Control-Allow-Origin"
-    GET_transactions_processed_200_Response:
-      description: Ok
-      headers:
-        Access-Control-Allow-Origin:
-          $ref: "#/components/headers/Access-Control-Allow-Origin"
-        X-RateLimit-Limit:
-          $ref: "#/components/headers/X-RateLimit-Limit"
-        X-RateLimit-Remaining:
-          $ref: "#/components/headers/X-RateLimit-Remaining"
-        X-RateLimit-Reset:
-          $ref: "#/components/headers/X-RateLimit-Reset"
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/PointOfSaleTransactionsProcessedListDTO"
-    GET_transactions_processed_400_Response:
-      description: Bad request
-      headers:
-        Access-Control-Allow-Origin:
-          $ref: "#/components/headers/Access-Control-Allow-Origin"
-        X-RateLimit-Limit:
-          $ref: "#/components/headers/X-RateLimit-Limit"
-        X-RateLimit-Remaining:
-          $ref: "#/components/headers/X-RateLimit-Remaining"
-        X-RateLimit-Reset:
-          $ref: "#/components/headers/X-RateLimit-Reset"
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/ErrorDTO"
-    GET_transactions_processed_401_Response:
-      description: Authentication failed
-      headers:
-        Access-Control-Allow-Origin:
-          $ref: "#/components/headers/Access-Control-Allow-Origin"
-        X-RateLimit-Limit:
-          $ref: "#/components/headers/X-RateLimit-Limit"
-        X-RateLimit-Remaining:
-          $ref: "#/components/headers/X-RateLimit-Remaining"
-        X-RateLimit-Reset:
-          $ref: "#/components/headers/X-RateLimit-Reset"
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/ErrorDTO"
-    GET_transactions_processed_404_Response:
-      description: The requested resource was not found
-      headers:
-        Access-Control-Allow-Origin:
-          $ref: "#/components/headers/Access-Control-Allow-Origin"
-        X-RateLimit-Limit:
-          $ref: "#/components/headers/X-RateLimit-Limit"
-        X-RateLimit-Remaining:
-          $ref: "#/components/headers/X-RateLimit-Remaining"
-        X-RateLimit-Reset:
-          $ref: "#/components/headers/X-RateLimit-Reset"
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/ErrorDTO"
-    GET_transactions_processed_429_Response:
-      description: Too many Request
-      headers:
-        Access-Control-Allow-Origin:
-          $ref: "#/components/headers/Access-Control-Allow-Origin"
-        Retry-After:
-          $ref: "#/components/headers/Retry-After"
-        X-RateLimit-Limit:
-          $ref: "#/components/headers/X-RateLimit-Limit"
-        X-RateLimit-Remaining:
-          $ref: "#/components/headers/X-RateLimit-Remaining"
-        X-RateLimit-Reset:
-          $ref: "#/components/headers/X-RateLimit-Reset"
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/ErrorDTO"
-    GET_transactions_processed_500_Response:
-      description: Generic error
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/ErrorDTO"
-      headers:
-        Access-Control-Allow-Origin:
-          $ref: "#/components/headers/Access-Control-Allow-Origin"
     GET_transactions_in_progress_200_Response:
       description: Ok
       headers:
@@ -3175,32 +3095,6 @@ components:
         minLength: 16
         maxLength: 16
         pattern: "^[A-Z0-9]+$"
-    status_trx_processed_query:
-      name: status
-      in: query
-      description: Transaction processed status
-      required: false
-      schema:
-        type: string
-        enum:
-          - REWARDED
-          - CANCELLED
-          - REFUNDED
-          - INVOICED
-          - REVOKED
-    sort_trx_processed_query:
-      name: sort
-      in: query
-      required: false
-      schema:
-        type: string
-        enum:
-          - trxChargeDate, desc
-          - status, desc
-          - productName, desc
-          - trxChargeDate, asc
-          - status, asc
-          - productName, asc
     status_trx_in_progress_query:
       name: status
       in: query
@@ -3211,6 +3105,11 @@ components:
         enum:
           - AUTHORIZED
           - CAPTURED
+          - REWARDED
+          - CANCELLED
+          - REFUNDED
+          - INVOICED
+          - REVOKED
     productGtin_query:
       name: productGtin
       in: query

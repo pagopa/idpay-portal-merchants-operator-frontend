@@ -15,7 +15,7 @@ import { generatePath, useNavigate, useParams } from 'react-router-dom';
 import { usePagination } from '../../hooks/usePagination';
 import { useInitiativeStatusAction } from '../../hooks/useInitiativeStatusAction';
 import { TransactionsModal } from './TransactionsModal';
-import { fetchTransactions, FetchTransactionsProps } from './transactionsUtils';
+import { fetchTransactions, FetchTransactionsProps, modifyDocument } from './transactionsUtils';
 import { useAlertsCleaner } from '../../hooks/useAlertsCleaner';
 import { getButtons } from './transactionsButtonsConfig';
 import { useTransactions } from '../../hooks/useTransactions';
@@ -41,7 +41,7 @@ const TransactionsManagement = () => {
     const { page, pageSize, sortModel, totalElements } = state
 
     const [filters, setFilters] = useState<Record<string, string>>({})
-    const [transactionsList, setTransactionsList] = useState<Array<PointOfSaleTransactionDTO | never>>([])
+    const [transactionsList, setTransactionsList] = useState<Array<PointOfSaleTransactionDTO>>([])
     const [isTransactionsListLoading, setIsTransactionsListLoading] = useState(true)
     const [modal, setModal] = useState<"cancel" | "capture" | "reverse">()
     const [alertsList, setAlertsList] = useState<Record<string, AlertProps>>({})
@@ -82,16 +82,18 @@ const TransactionsManagement = () => {
         initiativeId,
         trxId: selectedTransaction?.id,
         docNumber: selectedTransaction?.docNumber,
+        status: selectedTransaction?.status,
         navigate
-    }), [initiativeId, navigate, selectedTransaction?.docNumber, selectedTransaction?.id])
+    }), [initiativeId, navigate, selectedTransaction?.docNumber, selectedTransaction?.id, selectedTransaction?.status])
 
     const handleRedirect = useCallback((path: string) => {
+        if (path === ROUTES.REVERSE) return modifyDocument({ type: 'reverse', ...modifyDocumentProps })
         const replaceValuesObj = {
             initiativeId: initiativeId,
             trxId: selectedTransaction?.id
         }
         navigate(generatePath(path, replaceValuesObj))
-    }, [initiativeId, navigate, selectedTransaction?.id]);
+    }, [initiativeId, navigate, selectedTransaction?.id, modifyDocumentProps]);
 
     const handleModal = useCallback((key: "cancel" | "capture" | "reverse") => {
         setIsDrawerOpen(false);
@@ -118,12 +120,7 @@ const TransactionsManagement = () => {
                 };
                 setAlertsList((prev) => (prev?.[key]?.isOpen ? prev : { ...prev, [key]: successAlert }));
                 setKeysToRemove((prev) => (prev.includes(key) ? prev : [...prev, key]));
-                if (key === 'refundUpload') {
-                    trackAnalytics("loadInvoiceUXSuccess")
-                }
-                setTimeout(() => {
-                    utilsStore.setState({ [key]: false });
-                }, 5000);
+                utilsStore.setState({ [key]: false });
             }
         })
     }, [store]);
@@ -197,7 +194,7 @@ const TransactionsManagement = () => {
                     title={t('pages.purchaseManagement.drawer.title')}
                     fieldsValues={{ ...selectedTransaction, isLoading: isPdfLoading }}
                     buttons={selectedTransaction &&
-                        getButtons?.[selectedTransaction?.status]({ isActionPermitted, handleModal, handleRedirect, modifyDocumentProps })
+                        getButtons[selectedTransaction.status]?.({ isActionPermitted, handleModal, handleRedirect, modifyDocumentProps })
                             .map(({ title, ...button }) => ({ ...button, title: t(title) }))}
                 />
             </Box>
@@ -207,13 +204,16 @@ const TransactionsManagement = () => {
                     position: 'fixed',
                     bottom: '20px',
                     right: '20px',
-                    zIndex: '1300',
+                    zIndex: '1400',
                 }}
                 contentStyle={{ position: 'unset', bottom: '0', right: '0' }}
                 {...alert}
+                title={t(alert.title)}
                 message={t(alert.message)}
             />
             <AlertListComponent
+                containerStyle={{ position: 'fixed', bottom: 20, right: 20, height: 'fit-content' }}
+                contentStyle={{ position: 'static' }}
                 alertList={Object.values(alertsList).map(({ message, ...rest }) => ({ ...rest, message: t(message) }))}
             />
             <TransactionsModal

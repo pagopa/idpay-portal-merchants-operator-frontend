@@ -2,7 +2,7 @@ import ROUTES from "../../routes"
 import { authStore } from "../../store/authStore"
 import { DecodedJwtToken } from "../../utils/types"
 import { jwtDecode } from "jwt-decode"
-import { downloadInvoiceFileApi, getInProgressTransactions, getPreviewPdf } from "../../services/merchantService"
+import { downloadInvoiceFileApi, getPointOfSaleTransactions, getPreviewPdf } from "../../services/merchantService"
 import { PointOfSaleTransactionDTO } from "../../api/generated/data-contracts"
 import { AlertProps } from "../../components/Alert/AlertComponent"
 import { Dispatch } from "react"
@@ -17,7 +17,7 @@ export type FetchTransactionsProps = {
     setIsLoading: (value: boolean) => void
     setAlertsList: (callback: (value: Record<string, AlertProps>) => Record<string, AlertProps>) => void
     dispatch: Dispatch<PaginationAction>
-    params: Parameters<typeof MerchantApi.getInProgressTransactions>[2]
+    params: Parameters<typeof MerchantApi.getPointOfSaleTransactions>[2]
     setKeysToRemove: (callback: (value: Array<string>) => Array<string>) => void
 }
 
@@ -26,7 +26,7 @@ export const fetchTransactions = async ({ initiativeId, setTransactionsList, set
     const decodeToken: DecodedJwtToken = jwtDecode(token)
     setIsLoading(true);
     try {
-        const { content, totalElements } = await getInProgressTransactions(initiativeId, decodeToken?.point_of_sale_id, params);
+        const { content = [], totalElements = 0 } = await getPointOfSaleTransactions(initiativeId, decodeToken?.point_of_sale_id, params);
         setTransactionsList(content);
         dispatch({ type: 'setTotalElements', totalElements })
     } catch {
@@ -47,18 +47,19 @@ export type ModifyDocumentProps = {
     initiativeId: string
     trxId: string
     docNumber?: string
+    status: PointOfSaleTransactionDTO['status']
     navigate: NavigateFunction
 }
 
-export const modifyDocument = ({ type, initiativeId, trxId, docNumber = '', navigate }: ModifyDocumentProps) => {
+export const modifyDocument = ({ type, initiativeId, trxId, docNumber, status, navigate }: ModifyDocumentProps) => {
     const replaceValuesObj = {
         initiativeId: initiativeId,
         trxId: trxId,
-        ...(type === "modify" && { fileDocNumber: btoa(docNumber) })
+        ...(type === "modify" && { fileDocNumber: btoa(docNumber || 'undefined') })
     }
     const navigateMap = {
         reverse: () => navigate(generatePath(ROUTES.REVERSE, replaceValuesObj), {
-            state: { backTo: generatePath(ROUTES.BUY_MANAGEMENT, { initiativeId: initiativeId }) }
+            state: { status }
         }),
         modify: () => navigate(generatePath(ROUTES.MODIFY_DOCUMENT, replaceValuesObj))
     }
@@ -67,8 +68,7 @@ export const modifyDocument = ({ type, initiativeId, trxId, docNumber = '', navi
 
 export type DownloadPdfProps = {
     initiativeId: string
-    //TO DO Remove "& {invoiceFile: Record<string, string>}" after swagger update
-    transaction: PointOfSaleTransactionDTO & {invoiceFile: Record<string, string>}
+    transaction: PointOfSaleTransactionDTO
     setIsLoading: (value: boolean) => void
     setAlert: (value: AlertProps) => void
 }
@@ -80,8 +80,8 @@ export const downloadInvoice = async ({ initiativeId, transaction, setIsLoading,
     const pdfError = {
         isOpen: true,
         error: true,
-        title: 'pages.purchaseManagement.errors.downloadPdfTitle',
-        message: 'pages.purchaseManagement.errors.downloadPdf'
+        title: 'pages.purchaseManagement.feedbackMessages.errors.downloadPdfTitle',
+        message: 'pages.purchaseManagement.feedbackMessages.errors.downloadPdf'
     }
     try {
         const { invoiceUrl } = await downloadInvoiceFileApi(

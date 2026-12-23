@@ -3,11 +3,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Reverse from './Reverse';
+import FileUploadAction from '../../components/FileUploadAction/FileUploadAction';
 import {
   reverseTransactionApi,
   reverseInvoicedTransactionApi,
 } from '../../services/merchantService';
-import ROUTES from '../../routes';
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
@@ -15,6 +15,7 @@ vi.mock('react-router-dom', async () => {
     ...actual,
     useParams: () => ({ initiativeId: 'id-123' }),
     useLocation: vi.fn(),
+    Navigate: ({ to }) => <div data-testid="redirect">{to}</div>,
   };
 });
 
@@ -66,152 +67,31 @@ describe('Reverse Component', () => {
     import.meta.env.VITE_MANUAL_LINK = 'https://manual.example.com';
   });
 
-  describe('Context Resolution - breadcrumbsProp path', () => {
-    it('should use reverseInvoicedTransactionApi when breadcrumbsProp.path is REFUNDS_MANAGEMENT', () => {
-      useLocation.mockReturnValue({
-        state: {
-          breadcrumbsProp: {
-            path: ROUTES.REFUNDS_MANAGEMENT,
-            label: 'Refund Management',
-          },
-        },
-      });
+  describe('Transaction status', () => {
+    it.each([
+      ['INVOICED', reverseInvoicedTransactionApi],
+      ['CAPTURED', reverseTransactionApi],
+    ] as const)('should use the correct reversal API for %s', (status, apiCall) => {
+      useLocation.mockReturnValue({ state: { status } });
 
       render(<Reverse />);
 
-      expect(screen.getByTestId('breadcrumb-path')).toHaveTextContent(ROUTES.REFUNDS_MANAGEMENT);
-      expect(screen.getByTestId('breadcrumb-label')).toHaveTextContent('Refund Management');
-      expect(screen.getByTestId('api-call')).toHaveTextContent('reverseTransactionApi2');
+      expect(vi.mocked(FileUploadAction).mock.lastCall?.[0].apiCall).toBe(apiCall);
     });
 
-    it('should use reverseTransactionApi when breadcrumbsProp.path is BUY_MANAGEMENT', () => {
-      useLocation.mockReturnValue({
-        state: {
-          breadcrumbsProp: {
-            path: ROUTES.BUY_MANAGEMENT,
-            label: 'Buy Management',
-          },
-        },
-      });
+    it.each([undefined, 'AUTHORIZED', 'CANCELLED'])('should return to purchases for %s', (status) => {
+      useLocation.mockReturnValue({ state: status && { status } });
 
       render(<Reverse />);
 
-      expect(screen.getByTestId('breadcrumb-path')).toHaveTextContent(ROUTES.BUY_MANAGEMENT);
-      expect(screen.getByTestId('breadcrumb-label')).toHaveTextContent('Buy Management');
-      expect(screen.getByTestId('api-call')).toHaveTextContent('reverseTransactionApi');
-    });
-
-    it('should fallback to reverseTransactionApi when breadcrumbsProp.path is unknown', () => {
-      useLocation.mockReturnValue({
-        state: {
-          breadcrumbsProp: {
-            path: '/unknown-route',
-            label: 'Unknown',
-          },
-        },
-      });
-
-      render(<Reverse />);
-
-      expect(screen.getByTestId('breadcrumb-path')).toHaveTextContent('/unknown-route');
-      expect(screen.getByTestId('api-call')).toHaveTextContent('reverseTransactionApi');
-    });
-  });
-
-  describe('Context Resolution - backTo state', () => {
-    it('should use reverseInvoicedTransactionApi when backTo is REFUNDS_MANAGEMENT', () => {
-      useLocation.mockReturnValue({
-        state: {
-          backTo: ROUTES.REFUNDS_MANAGEMENT,
-        },
-      });
-
-      render(<Reverse />);
-
-      expect(mockT).toHaveBeenCalledWith('routes.refundManagement');
-      expect(screen.getByTestId('breadcrumb-path')).toHaveTextContent('/id-123/gestione-acquisti');
-      expect(screen.getByTestId('breadcrumb-label')).toHaveTextContent(
-        'translated_routes.buyManagement'
-      );
-      expect(screen.getByTestId('api-call')).toHaveTextContent('reverseTransactionApi2');
-    });
-
-    it('should use reverseTransactionApi when backTo is BUY_MANAGEMENT', () => {
-      useLocation.mockReturnValue({
-        state: {
-          backTo: ROUTES.BUY_MANAGEMENT,
-        },
-      });
-
-      render(<Reverse />);
-
-      expect(mockT).toHaveBeenCalledWith('routes.buyManagement');
-      expect(screen.getByTestId('breadcrumb-path')).toHaveTextContent('/id-123/gestione-acquisti');
-      expect(screen.getByTestId('breadcrumb-label')).toHaveTextContent(
-        'translated_routes.buyManagement'
-      );
-      expect(screen.getByTestId('api-call')).toHaveTextContent('reverseTransactionApi');
-    });
-
-    it('should use default context when backTo is unknown route', () => {
-      useLocation.mockReturnValue({
-        state: {
-          backTo: '/unknown-route',
-        },
-      });
-
-      render(<Reverse />);
-
-      expect(mockT).toHaveBeenCalledWith('routes.buyManagement');
-      expect(screen.getByTestId('breadcrumb-path')).toHaveTextContent('/id-123/gestione-acquisti');
-      expect(screen.getByTestId('api-call')).toHaveTextContent('reverseTransactionApi');
-    });
-  });
-
-  describe('Context Resolution - default fallback', () => {
-    it('should use default BUY_MANAGEMENT context when no state is provided', () => {
-      useLocation.mockReturnValue({
-        state: null,
-      });
-
-      render(<Reverse />);
-
-      expect(mockT).toHaveBeenCalledWith('routes.buyManagement');
-      expect(screen.getByTestId('breadcrumb-path')).toHaveTextContent('/id-123/gestione-acquisti');
-      expect(screen.getByTestId('api-call')).toHaveTextContent('reverseTransactionApi');
-    });
-
-    it('should use default BUY_MANAGEMENT context when state is empty object', () => {
-      useLocation.mockReturnValue({
-        state: {},
-      });
-
-      render(<Reverse />);
-
-      expect(mockT).toHaveBeenCalledWith('routes.buyManagement');
-      expect(screen.getByTestId('breadcrumb-path')).toHaveTextContent('/id-123/gestione-acquisti');
-      expect(screen.getByTestId('api-call')).toHaveTextContent('reverseTransactionApi');
-    });
-
-    it('should use default context when location has no pathname', () => {
-      useLocation.mockReturnValue({});
-
-      render(<Reverse />);
-
-      expect(screen.getByTestId('api-call')).toHaveTextContent('reverseTransactionApi');
+      expect(screen.getByTestId('redirect')).toHaveTextContent('/id-123/gestione-acquisti');
+      expect(screen.queryByTestId('file-upload-action')).not.toBeInTheDocument();
     });
   });
 
   describe('FileUploadAction Props', () => {
     beforeEach(() => {
-      useLocation.mockReturnValue({
-        state: {
-          breadcrumbsProp: {
-            path: ROUTES.BUY_MANAGEMENT,
-            label: 'Buy Management',
-          },
-        },
-      });
+      useLocation.mockReturnValue({ state: { status: 'CAPTURED' } });
     });
 
     it('should pass correct static props to FileUploadAction', () => {
@@ -220,7 +100,7 @@ describe('Reverse Component', () => {
       expect(screen.getByTestId('title-key')).toHaveTextContent('pages.reverse.title');
       expect(screen.getByTestId('subtitle-key')).toHaveTextContent('pages.reverse.subtitle');
       expect(screen.getByTestId('i18n-block-key')).toHaveTextContent('pages.reverse');
-      expect(screen.getByTestId('success-state-key')).toHaveTextContent('reverseUploadSuccess');
+      expect(screen.getByTestId('success-state-key')).toHaveTextContent('reverse');
     });
 
     it('should pass translated props to FileUploadAction', () => {
@@ -260,56 +140,24 @@ describe('Reverse Component', () => {
     it('should pass breadcrumbsProp correctly', () => {
       render(<Reverse />);
 
-      expect(screen.getByTestId('breadcrumb-path')).toHaveTextContent(ROUTES.BUY_MANAGEMENT);
-      expect(screen.getByTestId('breadcrumb-label')).toHaveTextContent('Buy Management');
+      expect(screen.getByTestId('breadcrumb-path')).toHaveTextContent('/id-123/gestione-acquisti');
+      expect(screen.getByTestId('breadcrumb-label')).toHaveTextContent('translated_routes.purchaseManagement');
     });
   });
 
   describe('Translation calls', () => {
     it('should call translation function with correct keys', () => {
       useLocation.mockReturnValue({
-        state: null,
+        state: { status: 'INVOICED' },
       });
 
       render(<Reverse />);
 
-      expect(mockT).toHaveBeenCalledWith('routes.buyManagement');
+      expect(mockT).toHaveBeenCalledWith('routes.purchaseManagement');
       expect(mockT).toHaveBeenCalledWith('routes.reverse');
       expect(mockT).toHaveBeenCalledWith('pages.reverse.creditNoteTitle');
       expect(mockT).toHaveBeenCalledWith('pages.reverse.insertCreditNote');
       expect(mockT).toHaveBeenCalledWith('pages.reverse.creditNoteLabel');
-    });
-  });
-
-  describe('Edge cases', () => {
-    it('should handle breadcrumbsProp with null path', () => {
-      useLocation.mockReturnValue({
-        state: {
-          breadcrumbsProp: {
-            path: null,
-            label: 'Test',
-          },
-        },
-      });
-
-      render(<Reverse />);
-
-      expect(screen.getByTestId('api-call')).toHaveTextContent('reverseTransactionApi');
-    });
-
-    it('should handle breadcrumbsProp with undefined path', () => {
-      useLocation.mockReturnValue({
-        state: {
-          breadcrumbsProp: {
-            path: undefined,
-            label: 'Test',
-          },
-        },
-      });
-
-      render(<Reverse />);
-
-      expect(screen.getByTestId('api-call')).toHaveTextContent('reverseTransactionApi');
     });
   });
 });

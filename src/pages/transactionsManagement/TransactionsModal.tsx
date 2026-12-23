@@ -46,6 +46,7 @@ export const TransactionsModal = ({ modal, setModal, selectedTransaction, setOpe
             if (action === 'capture') {
                 trackAnalytics("couponPaymentUXSuccess")
             }
+            await fetchTransactions(fetchTransactionsParams);
         } catch {
             setAlert({
                 isOpen: true,
@@ -54,7 +55,6 @@ export const TransactionsModal = ({ modal, setModal, selectedTransaction, setOpe
             })
             setOpenDrawer(true);
         } finally {
-            await fetchTransactions(fetchTransactionsParams);
             setModal();
         }
     }, [fetchTransactionsParams, handleRedirect, initiativeId, selectedTransaction?.id, selectedTransaction?.trxCode, setAlert, setAlertsList, setKeysToRemove, setModal, setOpenDrawer]);

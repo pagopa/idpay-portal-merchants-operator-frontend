@@ -52,20 +52,13 @@ vi.mock('./generated/Initiatives', () => ({
     getPointOfSaleTransactions = (
       initiativeId: string,
       pointOfSaleId: string,
-      params: Record<string, unknown>
+      params: Record<string, unknown>,
+      options?: RequestParams
     ) =>
       mockGet(`/initiatives/${initiativeId}/point-of-sales/${pointOfSaleId}/transactions`, {
         params,
+        ...options,
       });
-    getPointOfSaleTransactionsProcessed = (
-      initiativeId: string,
-      pointOfSaleId: string,
-      params: Record<string, unknown>
-    ) =>
-      mockGet(
-        `/initiatives/${initiativeId}/point-of-sales/${pointOfSaleId}/transactions/processed`,
-        { params }
-      );
   },
 }));
 
@@ -249,29 +242,42 @@ describe('MerchantApi', () => {
     });
   });
 
-  describe('getInProgressTransactions', () => {
+  describe('getPointOfSaleTransactions', () => {
     const initiativeId = 'INIT_TEST';
     const pointOfSaleId = 'POS_TEST';
     const mockSuccessResponse = {
       data: {
-        transactions: [{ id: 'trx1' }],
-        total: 1,
+        content: [{ id: 'trx1', status: 'INVOICED', residualAmountCents: 0, invoiceFile: { filename: 'invoice.pdf' } }],
+        totalElements: 1,
       },
     };
 
-    it('should make a GET with all parameters ', async () => {
+    it('requests all statuses by default with v2', async () => {
+      mockGet.mockResolvedValue(mockSuccessResponse);
+
+      const result = await MerchantApi.getPointOfSaleTransactions(initiativeId, pointOfSaleId);
+
+      expect(mockGet).toHaveBeenCalledWith(
+        `/initiatives/${initiativeId}/point-of-sales/${pointOfSaleId}/transactions`,
+        { params: undefined, headers: { 'X-API-Version': 'v2' } }
+      );
+      expect(result).toEqual(mockSuccessResponse.data);
+    });
+
+    it('sends the filters with v2', async () => {
       const queryParams = {
         page: 1,
         size: 10,
         sort: 'trxChargeDate, desc',
         fiscalCode: 'RSSGNN80A01H501E',
-        status: 'AUTHORIZED',
+        status: 'INVOICED',
+        trxCode: 'DISCOUNT',
         productGtin: '1234567890123',
-      } satisfies Parameters<typeof MerchantApi.getInProgressTransactions>[2];
+      } satisfies Parameters<typeof MerchantApi.getPointOfSaleTransactions>[2];
 
       mockGet.mockResolvedValue(mockSuccessResponse);
 
-      const result = await MerchantApi.getInProgressTransactions(
+      const result = await MerchantApi.getPointOfSaleTransactions(
         initiativeId,
         pointOfSaleId,
         queryParams
@@ -279,7 +285,7 @@ describe('MerchantApi', () => {
 
       expect(mockGet).toHaveBeenCalledWith(
         `/initiatives/${initiativeId}/point-of-sales/${pointOfSaleId}/transactions`,
-        { params: queryParams }
+        { params: queryParams, headers: { 'X-API-Version': 'v2' } }
       );
 
       expect(result).toEqual(mockSuccessResponse.data);
@@ -291,7 +297,7 @@ describe('MerchantApi', () => {
 
       mockGet.mockRejectedValue(apiError);
 
-      const promise = MerchantApi.getInProgressTransactions(
+      const promise = MerchantApi.getPointOfSaleTransactions(
         initiativeId,
         pointOfSaleId,
         queryParams
@@ -329,51 +335,6 @@ describe('MerchantApi', () => {
 
       expect(mockGet).toHaveBeenCalledWith(`/${merchantId}/point-of-sales/${pointOfSaleId}`);
       expect(mockGet).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('getProcessedTransactions', () => {
-    it('should call GET with correct initiative and pointOfSale IDs', async () => {
-      const initiativeId = 'INIT123';
-      const pointOfSaleId = 'POS456';
-      const queryParams = {
-        page: 1,
-        size: 10,
-      };
-      const mockResponse = { data: { transactions: [], total: 0 } };
-      mockGet.mockResolvedValue(mockResponse);
-
-      const result = await MerchantApi.getProcessedTransactions(
-        initiativeId,
-        pointOfSaleId,
-        queryParams
-      );
-
-      expect(mockGet).toHaveBeenCalledWith(
-        `/initiatives/${initiativeId}/point-of-sales/${pointOfSaleId}/transactions/processed`,
-        { params: queryParams }
-      );
-      expect(result).toEqual(mockResponse.data);
-    });
-
-    it('should throw an errore when API call fail', async () => {
-      const initiativeId = 'INIT123';
-      const pointOfSaleId = 'POS456';
-      const queryParams = {
-        page: 1,
-        size: 10,
-      };
-      const apiError = new Error('404 Not Found from API');
-
-      mockGet.mockRejectedValue(apiError);
-
-      const promise = MerchantApi.getProcessedTransactions(
-        initiativeId,
-        pointOfSaleId,
-        queryParams
-      );
-
-      await expect(promise).rejects.toThrow('404 Not Found from API');
     });
   });
 
