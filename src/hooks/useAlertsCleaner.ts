@@ -8,7 +8,7 @@ type ClearAlertsProps = {
 
 export const useAlertsCleaner = () => {
     const alertsCleaner = useCallback(({ keysToRemove, setAlertsList }: ClearAlertsProps) => {
-        keysToRemove.map((key) => setTimeout(() => {
+        keysToRemove.forEach((key) => setTimeout(() => {
             setAlertsList(prev => ({ ...prev, ...(prev?.[key] && { [key]: { ...prev?.[key], isOpen: false } }) }))
         }, 5000))
     }, [])

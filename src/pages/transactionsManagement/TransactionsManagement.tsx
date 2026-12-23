@@ -112,7 +112,7 @@ const TransactionsManagement = () => {
 
     useEffect(() => {
         if (!store) return;
-        Object.entries(store).map(([key, value]) => {
+        Object.entries(store).forEach(([key, value]) => {
             if (value) {
                 const successAlert = {
                     isOpen: true,
