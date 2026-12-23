@@ -4,6 +4,7 @@ import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import FileUploadAction from './FileUploadAction';
+import { utilsStore } from '../../store/utilsStore';
 import ROUTES from '../../routes';
 
 const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
@@ -166,7 +167,7 @@ describe('fileUploadAction component test', () => {
     titleKey: 'titleKeyTest',
     subtitleKey: 'subtitlekeyTest',
     i18nBlockKey: 'blockKeyTest',
-    successStateKey: 'successKeyTest',
+    successStateKey: 'refund',
     breadcrumbsLabelKey: 'breadcrumbsKeyTest',
     breadcrumbsProp: {
       label: 'Breadcrumb Label',
@@ -245,11 +246,8 @@ describe('fileUploadAction component test', () => {
 
     await waitFor(
       () => {
-        expect(mockNavigate).toHaveBeenCalledWith(ROUTES.BUY_MANAGEMENT, {
-          state: {
-            [baseProps.successStateKey]: true,
-          },
-        });
+        expect(mockNavigate).toHaveBeenCalledWith(ROUTES.BUY_MANAGEMENT);
+        expect(utilsStore.getState().refundUpload).toBe(true);
       },
       { timeout: 3000 }
     );

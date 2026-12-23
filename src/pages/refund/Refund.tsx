@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { trackAnalytics } from '../../services/analyticsService';
 import { invoiceTransactionApi } from '../../services/merchantService';
 import FileUploadAction from '../../components/FileUploadAction/FileUploadAction';
 import styles from '../reverse/reverse.module.css';
@@ -14,11 +15,14 @@ const Refund = () => {
       titleKey="pages.refund.title"
       subtitleKey=""
       i18nBlockKey="pages.refund"
-      apiCall={invoiceTransactionApi}
-      successStateKey="refundUploadSuccess"
+      apiCall={async (...args) => {
+        await invoiceTransactionApi(...args);
+        trackAnalytics('loadInvoiceUXSuccess');
+      }}
+      successStateKey="refund"
       breadcrumbsLabelKey={t('routes.refund')}
       breadcrumbsProp={{
-        label: t('routes.buyManagement'),
+        label: t('routes.purchaseManagement'),
         path: generatePath(ROUTES.BUY_MANAGEMENT, {initiativeId: initiativeId}),
       }}
       manualLink={import.meta.env.VITE_MANUAL_LINK}

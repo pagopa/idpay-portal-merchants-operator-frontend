@@ -1,4 +1,3 @@
-import PaymentsIcon from '@mui/icons-material/Payments';
 import InventoryIcon from '@mui/icons-material/Inventory';
 import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import { SvgIconComponent } from '@mui/icons-material';
@@ -18,13 +17,6 @@ export const config: Array<ConfigProps> = [
     title: 'commons.sideMenu.purchaseManagement',
     route: ROUTES.BUY_MANAGEMENT,
     icon: ConfirmationNumberIcon,
-    dataTestId: 'initiativeList-click-test',
-  },
-  {
-    key: 'refundManagement',
-    title: 'commons.sideMenu.refundManagement',
-    route: ROUTES.REFUNDS_MANAGEMENT,
-    icon: PaymentsIcon,
     dataTestId: 'initiativeList-click-test',
   },
   {

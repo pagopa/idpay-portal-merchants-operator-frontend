@@ -2,10 +2,10 @@ import { Alert, AlertTitle, Box, Slide, SxProps, Theme } from '@mui/material';
 import ErrorOutline from '@mui/icons-material/ErrorOutline';
 import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline';
 
-interface AlertProps {
+export type AlertProps = {
   isOpen?: boolean;
   error?: boolean;
-  message: string;
+  message?: string;
   title?: string;
   containerStyle?: SxProps<Theme>;
   contentStyle?: SxProps<Theme>;
@@ -46,7 +46,7 @@ const AlertComponent = ({ isOpen, error, message, title, containerStyle, content
           }}
         >
           {title && <AlertTitle>{title}</AlertTitle>}
-          {message}
+          {message ?? ''}
         </Alert>
       </Box>
     </Slide>

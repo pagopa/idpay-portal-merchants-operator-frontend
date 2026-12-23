@@ -136,21 +136,7 @@ export const MerchantApi = {
     return response.data;
   },
 
-  getProcessedTransactions: async (
-    initiativeId: string,
-    pointOfSaleId: string,
-    params?: Parameters<typeof initiativesApi.getPointOfSaleTransactionsProcessed>[2]
-  ) => {
-    applySecurity();
-    const response = await initiativesApi.getPointOfSaleTransactionsProcessed(
-      initiativeId,
-      pointOfSaleId,
-      params
-    );
-    return response.data;
-  },
-
-  getInProgressTransactions: async (
+  getPointOfSaleTransactions: async (
     initiativeId: string,
     pointOfSaleId: string,
     params?: Parameters<typeof initiativesApi.getPointOfSaleTransactions>[2]
@@ -159,7 +145,8 @@ export const MerchantApi = {
     const response = await initiativesApi.getPointOfSaleTransactions(
       initiativeId,
       pointOfSaleId,
-      params
+      params,
+      { headers: { 'X-API-Version': 'v2' } }
     );
     return response.data;
   },

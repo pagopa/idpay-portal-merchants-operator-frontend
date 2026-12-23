@@ -16,6 +16,15 @@
     "statusFilterPlaceholer": "Stato",
     "trxCodeFilterPlaceholer": "Cerca per codice sconto",
     "fileSizeError": "Il file supera la dimensione massima di 20MB",
+    "verificationStatus": "Stato verifica",
+    "verification": {
+      "TO_CHECK": "Da esaminare",
+      "CONSULTABLE": "Consultabile",
+      "SUSPENDED": "Da controllare",
+      "APPROVED": "Approvata",
+      "REJECTED": "Esclusa",
+      "REVOKED": "Decaduta"
+    },
     "statusEnum": {
       "initiative": {
         "closed": "Terminata",
@@ -27,7 +36,8 @@
         "rewarded": "Rimborso richiesto",
         "invoiced": "Preso in carico",
         "authorized": "Da autorizzare",
-        "captured": "Fattura da caricare"
+        "captured": "Fattura da caricare",
+        "revoked": "Decaduta"
       }
     },
     "discountStatusEnum": {
@@ -74,7 +84,6 @@
       "initiatives": "Iniziative",
       "purchaseManagement": "Gestione acquisti",
       "profile": "Profilo",
-      "refundManagement": "Storico rimborsi",
       "products": "Prodotti"
     },
     "footer": {
@@ -312,6 +321,11 @@
         "refund": "Storna",
         "householdAppliance": "Elettrodomestico",
         "document": "Documento di pre-autorizzazione",
+        "modifyDocument": "Modifica documento",
+        "invoice": "Fattura",
+        "invoiceNumber": "Numero fattura",
+        "creditNote": "Nota di credito",
+        "creditNoteNumber": "Numero nota di credito",
         "transactionId": "ID transazione",
         "trxCode": "Codice sconto"
       },
@@ -337,42 +351,6 @@
       "transactionDeleteSuccess": "La transazione è stata annullata con successo.",
       "refundSuccessUpload": "Richiesta inviata correttamente",
       "reverseSuccessUpload": "Richiesta inviata correttamente"
-    },
-    "refundManagement": {
-      "title": "Storico rimborsi",
-      "subtitle": "Gestisci e verifica le transazioni e i rimborsi effettuati con il Bonus Elettrodomestici",
-      "noTransactions": "Non ci sono transazioni per questa iniziativa",
-      "errorAlert": "Non è stato possibile recuperare le transazioni. Riprova.",
-      "cancelled": "Annullato",
-      "refunded": "Stornato",
-      "rewarded": "Rimborso richiesto",
-      "invoiced": "Preso in carico",
-      "authorized": "Da autorizzare",
-      "captured": "Fattura da caricare",
-      "tableTitle": "Transazioni",
-      "refundSuccessUpload": "Richiesta inviata correttamente",
-      "reverseSuccessUpload": "Richiesta inviata correttamente",
-      "errorDownloadAlert": "Non è stato possibile scaricare il documento. Riprova più tardi.",
-      "drawer": {
-        "title": "Dettaglio transazione",
-        "product": "Prodotto",
-        "totalAmount": "Totale della spesa",
-        "authorizedAmount": "Importo autorizzato",
-        "rewardAmount": "Sconto applicato",
-        "status": "Stato",
-        "fiscalCode": "Codice Fiscale",
-        "trxDate": "Data e ora",
-        "brand": "Modello",
-        "category": "Categoria",
-        "confirmPayment": "Conferma pagamento",
-        "cancellPayment": "Annulla transazione",
-        "requestRefund": "Carica fattura",
-        "refund": "Storna",
-        "householdAppliance": "Elettrodomestico",
-        "document": "Documento di pre-autorizzazione",
-        "transactionId": "ID transazione",
-        "trxCode": "Codice sconto"
-      }
     },
     "products": {
       "title": "Prodotti",
@@ -426,8 +404,7 @@
     "number": "Inserisci un numero"
   },
   "routes": {
-    "refundManagement": "Storico rimborsi",
-    "buyManagement": "Gestione acquisti",
+    "purchaseManagement": "Gestione acquisti",
     "reverse": "Storna transazione",
     "refund": "Carica la fattura"
   }

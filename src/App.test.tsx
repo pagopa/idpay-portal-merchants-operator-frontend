@@ -77,8 +77,7 @@ vi.mock('./pages/initiativesList/InitiativesList', () => ({
 }));
 vi.mock('./pages/acceptDiscount/AcceptDiscount.tsx', () => ({ default: () => <div>AcceptDiscountPage</div> }));
 vi.mock('./pages/summaryAcceptDiscount/SummaryAcceptDiscount.tsx', () => ({ default: () => <div>SummaryAcceptDiscountPage</div> }));
-vi.mock('./pages/refundManagement/RefundManagement.tsx', () => ({ default: () => <div>RefundManagementPage</div> }));
-vi.mock('./pages/purchaseManagement/PurchaseManagement.tsx', () => ({ default: () => <div>PurchaseManagementPage</div> }));
+vi.mock('./pages/transactionsManagement/TransactionsManagement.tsx', () => ({ default: () => <div>TransactionsManagementPage</div> }));
 vi.mock('./pages/profile/Profile.tsx', () => ({ default: () => <div>ProfilePage</div> }));
 vi.mock('./pages/products/Products.tsx', () => ({ default: () => <div>ProductsPage</div> }));
 vi.mock('./pages/reverse/Reverse.tsx', () => ({ default: () => <div>ReversePage</div> }));
@@ -211,14 +210,14 @@ describe('App routing and initialization', () => {
     expect(await screen.findByText('SummaryAcceptDiscountPage')).toBeInTheDocument();
   });
 
-  it('renders refunds management', async () => {
-    renderWithRoute(ROUTES.REFUNDS_MANAGEMENT);
-    expect(await screen.findByText('RefundManagementPage')).toBeInTheDocument();
+  it('redirects the retired refund history URL to the initiatives list', async () => {
+    renderWithRoute('/init-1/gestione-rimborsi');
+    expect(await screen.findByText('InitiativesListPage')).toBeInTheDocument();
   });
 
   it('renders buy management', async () => {
     renderWithRoute(ROUTES.BUY_MANAGEMENT);
-    expect(await screen.findByText('PurchaseManagementPage')).toBeInTheDocument();
+    expect(await screen.findByText('TransactionsManagementPage')).toBeInTheDocument();
   });
 
   it('renders profile', async () => {

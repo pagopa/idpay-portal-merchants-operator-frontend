@@ -3,13 +3,12 @@ import ROUTES from "../routes";
 import { InitiativesList } from "../pages/initiativesList/InitiativesList";
 import AcceptDiscount from "../pages/acceptDiscount/AcceptDiscount";
 import SummaryAcceptDiscount from "../pages/summaryAcceptDiscount/SummaryAcceptDiscount";
-import RefundManagement from "../pages/refundManagement/RefundManagement";
-import PurchaseManagement from "../pages/purchaseManagement/PurchaseManagement";
 import Profile from "../pages/profile/Profile";
 import Products from "../pages/products/Products";
 import Reverse from "../pages/reverse/Reverse";
 import Refund from "../pages/refund/Refund";
 import ModifyDocument from "../pages/modifyDocument/ModifyDocument";
+import TransactionsManagement from "../pages/transactionsManagement/TransactionsManagement";
 
 type ConfigProps = {
   key: string;
@@ -34,14 +33,9 @@ export const routesConfig: Array<ConfigProps> = [
     render: () => <SummaryAcceptDiscount />,
   },
   {
-    key: 'refundManagement',
-    route: ROUTES.REFUNDS_MANAGEMENT,
-    render: () => <RefundManagement />,
-  },
-  {
     key: 'purchaseManagement',
     route: ROUTES.BUY_MANAGEMENT,
-    render: () => <PurchaseManagement />,
+    render: () => <TransactionsManagement />,
   },
   {
     key: 'profile',

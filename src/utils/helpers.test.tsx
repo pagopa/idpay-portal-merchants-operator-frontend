@@ -83,32 +83,32 @@ describe('getStatusChip', () => {
 
   it('dovrebbe renderizzare AUTHORIZED', () => {
     render(getStatusChip(mockT, 'AUTHORIZED'));
-    expect(screen.getByText('pages.refundManagement.authorized')).toBeTruthy();
+    expect(screen.getByText('commons.statusEnum.transaction.authorized')).toBeTruthy();
   });
 
   it('dovrebbe renderizzare REFUNDED', () => {
     render(getStatusChip(mockT, 'REFUNDED'));
-    expect(screen.getByText('pages.refundManagement.refunded')).toBeTruthy();
+    expect(screen.getByText('commons.statusEnum.transaction.refunded')).toBeTruthy();
   });
 
   it('dovrebbe renderizzare CANCELLED', () => {
     render(getStatusChip(mockT, 'CANCELLED'));
-    expect(screen.getByText('pages.refundManagement.cancelled')).toBeTruthy();
+    expect(screen.getByText('commons.statusEnum.transaction.cancelled')).toBeTruthy();
   });
 
   it('dovrebbe renderizzare CAPTURED', () => {
     render(getStatusChip(mockT, 'CAPTURED'));
-    expect(screen.getByText('pages.refundManagement.captured')).toBeTruthy();
+    expect(screen.getByText('commons.statusEnum.transaction.captured')).toBeTruthy();
   });
 
   it('dovrebbe renderizzare REWARDED', () => {
     render(getStatusChip(mockT, 'REWARDED'));
-    expect(screen.getByText('pages.refundManagement.rewarded')).toBeTruthy();
+    expect(screen.getByText('commons.statusEnum.transaction.rewarded')).toBeTruthy();
   });
 
   it('dovrebbe renderizzare INVOICED', () => {
     render(getStatusChip(mockT, 'INVOICED'));
-    expect(screen.getByText('pages.refundManagement.invoiced')).toBeInTheDocument();
+    expect(screen.getByText('commons.statusEnum.transaction.invoiced')).toBeInTheDocument();
   });
 
   it('dovrebbe renderizzare default (Errore)', () => {

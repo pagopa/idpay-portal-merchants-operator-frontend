@@ -57,20 +57,12 @@ export const deleteTransactionInProgress = async (initiativeId: string, trxId: s
   return MerchantApi.deleteTransactionInProgress(initiativeId, trxId);
 };
 
-export const getProcessedTransactions = async (
+export const getPointOfSaleTransactions = async (
   initiativeId: string,
   pointOfSaleId: string,
-  params?: Parameters<typeof MerchantApi.getProcessedTransactions>[2]
+  params?: Parameters<typeof MerchantApi.getPointOfSaleTransactions>[2]
 ) => {
-  return MerchantApi.getProcessedTransactions(initiativeId, pointOfSaleId, params);
-};
-
-export const getInProgressTransactions = async (
-  initiativeId: string,
-  pointOfSaleId: string,
-  params?: Parameters<typeof MerchantApi.getInProgressTransactions>[2]
-) => {
-  return MerchantApi.getInProgressTransactions(initiativeId, pointOfSaleId, params);
+  return MerchantApi.getPointOfSaleTransactions(initiativeId, pointOfSaleId, params);
 };
 
 export const getPointOfSaleDetails = async (merchantId: string, pointOfSaleId: string) => {

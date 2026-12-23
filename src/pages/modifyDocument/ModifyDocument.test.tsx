@@ -21,7 +21,7 @@ vi.mock('react-i18next', () => ({
         'pages.modifyDocument.insertInvoice': 'Inserisci Fattura',
         'pages.modifyDocument.invoiceLabel': 'Numero Fattura',
         'routes.refund': 'Rimborso',
-        'routes.refundManagement': 'Storico Rimborsi',
+        'routes.purchaseManagement': 'Gestione acquisti',
       };
       return translations[key] || key;
     },
@@ -97,14 +97,14 @@ describe('ModifyDocument component', () => {
   it('passes correct successStateKey prop', () => {
     render(<ModifyDocument />);
 
-    expect(screen.getByTestId('success-state-key')).toHaveTextContent('refundUploadSuccess');
+    expect(screen.getByTestId('success-state-key')).toHaveTextContent('refund');
   });
 
   it('passes correct breadcrumbs props', () => {
     render(<ModifyDocument />);
 
     expect(screen.getByTestId('breadcrumbs-label')).toHaveTextContent('Rimborso');
-    expect(screen.getByTestId('breadcrumbs-path')).toHaveTextContent('/initiative-1/gestione-rimborsi');
+    expect(screen.getByTestId('breadcrumbs-path')).toHaveTextContent('/initiative-1/gestione-acquisti');
   });
 
   it('passes correct document number related props', () => {

@@ -2,10 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   previewPayment,
   authPaymentBarCode,
-  getProcessedTransactions,
   getPointOfSaleDetails,
   capturePayment,
-  getInProgressTransactions,
+  getPointOfSaleTransactions,
   deleteTransactionInProgress,
   downloadInvoiceFileApi,
   reverseTransactionApi,
@@ -22,10 +21,9 @@ vi.mock('../api/MerchantsApiClient', () => ({
     getInitiativeProducts: vi.fn(),
     previewPayment: vi.fn(),
     authPaymentBarCode: vi.fn(),
-    getProcessedTransactions: vi.fn(),
     getPointOfSaleDetails: vi.fn(),
     capturePayment: vi.fn(),
-    getInProgressTransactions: vi.fn(),
+    getPointOfSaleTransactions: vi.fn(),
     deleteTransactionInProgress: vi.fn(),
     downloadInvoiceFileApi: vi.fn(),
     reverseTransactionApi: vi.fn(),
@@ -112,23 +110,13 @@ describe('merchantService', () => {
     expect(MerchantApi.deleteTransactionInProgress).toHaveBeenCalledWith('init-123', 'ID');
   });
 
-  it('getProcessedTransactions delegates correctly', async () => {
-    const response = { transactions: [], totalElements: 0 };
-    vi.mocked(MerchantApi.getProcessedTransactions).mockResolvedValue(response as never);
-
-    const result = await getProcessedTransactions('I', 'P', {} as never);
-
-    expect(MerchantApi.getProcessedTransactions).toHaveBeenCalledWith('I', 'P', {});
-    expect(result).toEqual(response);
-  });
-
-  it('getInProgressTransactions delegates correctly', async () => {
+  it('getPointOfSaleTransactions delegates correctly', async () => {
     const response = { content: [], totalElements: 0 };
-    vi.mocked(MerchantApi.getInProgressTransactions).mockResolvedValue(response as never);
+    vi.mocked(MerchantApi.getPointOfSaleTransactions).mockResolvedValue(response as never);
 
-    const result = await getInProgressTransactions('I', 'P', {} as never);
+    const result = await getPointOfSaleTransactions('I', 'P', {} as never);
 
-    expect(MerchantApi.getInProgressTransactions).toHaveBeenCalledWith('I', 'P', {});
+    expect(MerchantApi.getPointOfSaleTransactions).toHaveBeenCalledWith('I', 'P', {});
     expect(result).toEqual(response);
   });
 

@@ -11,12 +11,12 @@
             "noTransactions": "Non ci sono transazioni per questa iniziativa",
             "tableTitle": "Buoni sconto",
             "tableHeaders": {
-                "additionalProperties": "Prodotto",
+                "trxCode": "Codice",
                 "trxChargeDate": "Data e ora",
                 "fiscalCode": "Beneficiario",
                 "effectiveAmountCents": "Totale spesa",
-                "rewardAmountCents": "Sconto applicato",
-                "residualAmountCents": "Importo autorizzato",
+                "rewardAmountCents": "Importo buono",
+                "residualAmountCents": "Differenza",
                 "status": "Stato"
             },
             "filters": {
@@ -33,8 +33,8 @@
                 "title": "Dettaglio transazione",
                 "product": "Prodotto",
                 "totalAmount": "Totale della spesa",
-                "authorizedAmount": "Importo autorizzato",
-                "rewardAmount": "Sconto applicato",
+                "authorizedAmount": "Differenza",
+                "rewardAmount": "Importo del buono",
                 "status": "Stato",
                 "fiscalCode": "Codice Fiscale",
                 "trxDate": "Data e ora",
@@ -73,9 +73,9 @@
             },
             "feedbackMessages": {
                 "success": {
-                    "transaction": "L'operazione è andata a buon fine.",
-                    "payment": "Il pagamento è stato autorizzato.",
-                    "transactionDelete": "Transazione annullata correttamente.",
+                    "transactionAuthorized": "L'operazione è andata a buon fine.",
+                    "capture": "Il pagamento è stato autorizzato.",
+                    "cancel": "Transazione annullata correttamente.",
                     "refundUpload": "Richiesta inviata correttamente.",
                     "reverseUpload": "Richiesta inviata correttamente."
                 },
@@ -84,86 +84,9 @@
                     "previewPdf": "Si è verificato un errore nel download del PDF, riprova.",
                     "cancel": "Non è stato possibile annullare la transazione. Riprova.",
                     "capture": "Non è stato possibile confermare la transazione. Riprova.",
-                    "reverse": "Non è stato possibile richiedere il rimborso. Riprova."
-                }
-            }
-        },
-        "refundManagement": {
-            "title": "Storico rimborsi",
-            "subtitle": "Gestisci e verifica le transazioni e i rimborsi effettuati con il Bonus Valore",
-            "noTransactions": "Non ci sono transazioni per questa iniziativa",
-            "errorAlert": "Non è stato possibile recuperare le transazioni. Riprova.",
-            "cancelled": "Annullato",
-            "refunded": "Stornato",
-            "rewarded": "Rimborso richiesto",
-            "invoiced": "Preso in carico",
-            "authorized": "Da autorizzare",
-            "captured": "Fattura da caricare",
-            "tableTitle": "Transazioni",
-            "tableHeaders": {
-                "additionalProperties": "Prodotto",
-                "trxChargeDate": "Data e ora",
-                "fiscalCode": "Beneficiario",
-                "effectiveAmountCents": "Totale spesa",
-                "rewardAmountCents": "Sconto applicato",
-                "authorizedAmountCents": "Importo autorizzato",
-                "status": "Stato"
-            },
-            "filters": {
-                "fiscalCode": "Cerca per codice fiscale",
-                "productGtin": "Cerca per GTIN",
-                "trxCode": "Cerca per codice sconto",
-                "status": "Stato",
-                "errors": {
-                    "gtinCode": "Il codice GTIN/EAN deve contenere al massimo 14 caratteri alfanumerici.",
-                    "trxCode": "Il codice sconto deve contenere al massimo 8 caratteri alfanumerici."
-                }
-            },
-            "drawer": {
-                "title": "Dettaglio transazione",
-                "product": "Prodotto",
-                "totalAmount": "Totale della spesa",
-                "authorizedAmount": "Importo autorizzato",
-                "rewardAmount": "Sconto applicato",
-                "status": "Stato",
-                "fiscalCode": "Codice Fiscale",
-                "trxDate": "Data e ora",
-                "brand": "Modello",
-                "category": "Categoria",
-                "confirmPayment": "Conferma pagamento",
-                "cancellPayment": "Annulla transazione",
-                "requestRefund": "Carica fattura",
-                "refund": "Storna",
-                "modifyDocument": "Modifica documento",
-                "householdAppliance": "Prodotto",
-                "document": {
-                    "rewarded": "Fattura",
-                    "cancelled": "Nota di credito",
-                    "refunded": "Nota di credito",
-                    "invoiced": "Fattura",
-                    "authorized": "Fattura"
-                },
-                "documentNumber": {
-                    "rewarded": "Numero fattura",
-                    "cancelled": "Numero nota di credito",
-                    "refunded": "Numero nota di credito",
-                    "invoiced": "Numero fattura",
-                    "authorized": "Numero fattura"
-                },
-                "transactionId": "ID transazione",
-                "trxCode": "Codice sconto",
-                "productGtin": "Codice GTIN/EAN"
-            },
-            "feedbackMessages": {
-                "success": {
-                    "refundUpload": "Richiesta inviata correttamente.",
-                    "reverseUpload": "Richiesta inviata correttamente."
-                },
-                "errors": {
-                    "generic": "Non è stato possibile recuperare le transazioni. Riprova.",
+                    "reverse": "Non è stato possibile richiedere il rimborso. Riprova.",
                     "downloadPdf": "Non è stato possibile scaricare il documento. Riprova più tardi.",
-                    "downloadPdfTitle": "Errore download file",
-                    "downloadPdfDescription": "Non è stato possibile scaricare il documento. Riprova più tardi."
+                    "downloadPdfTitle": "Errore download file"
                 }
             }
         },

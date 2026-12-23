@@ -4,15 +4,14 @@ import { config } from './config';
 vi.mock('../../routes', () => ({
     default: {
         BUY_MANAGEMENT: '/buy-management',
-        REFUNDS_MANAGEMENT: '/refunds-management',
         PRODUCTS: '/products',
     },
 }));
 
 describe('Side Menu Configuration', () => {
-    it('should be defined as an array with exactly three items', () => {
+    it('should be defined as an array with exactly two items', () => {
         expect(Array.isArray(config)).toBe(true);
-        expect(config).toHaveLength(3);
+        expect(config).toHaveLength(2);
     });
 
     it('should ensure each configuration item contains all required properties', () => {
@@ -34,12 +33,8 @@ describe('Side Menu Configuration', () => {
         expect(item?.icon).toBeDefined();
     });
 
-    it('should map the refundManagement item accurately', () => {
-        const item = config.find((c) => c.key === 'refundManagement');
-        expect(item).toBeDefined();
-        expect(item?.title).toBe('commons.sideMenu.refundManagement');
-        expect(item?.route).toBe('/refunds-management');
-        expect(item?.icon).toBeDefined();
+    it('does not expose a separate refund history', () => {
+        expect(config.some(item => item.key === 'refundManagement')).toBe(false);
     });
 
     it('should map the products item accurately', () => {
