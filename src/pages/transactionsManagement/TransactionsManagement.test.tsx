@@ -336,6 +336,33 @@ describe('TransactionsManagement', () => {
     expect(screen.getByTestId('alert')).toHaveClass('MuiAlert-standardSuccess');
   });
 
+  it.each(['Conferma pagamento', 'Annulla transazione'])('closes the modal while the list reloads after %s', async (label) => {
+    const drawer = await openTransaction('AUTHORIZED');
+    vi.mocked(service.getPointOfSaleTransactions).mockImplementationOnce(() => new Promise(() => {}));
+    fireEvent.click(drawer.getByText(label));
+    fireEvent.click(screen.getByText('Conferma'));
+
+    await waitFor(() => expect(service.getPointOfSaleTransactions).toHaveBeenCalledTimes(2));
+    expect(screen.queryByTestId('iban-modal-content')).toBeNull();
+  });
+
+  it.each([
+    ['Conferma pagamento', 'capturePayment', /confermare la transazione/],
+    ['Annulla transazione', 'deleteTransactionInProgress', /annullare la transazione/],
+  ] as const)('clears the previous error after retrying %s successfully', async (label, api, error) => {
+    vi.mocked(service[api]).mockRejectedValueOnce(new Error());
+    const drawer = await openTransaction('AUTHORIZED');
+    fireEvent.click(drawer.getByText(label));
+    fireEvent.click(screen.getByText('Conferma'));
+    expect(await screen.findByText(error)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText(label));
+    fireEvent.click(screen.getByText('Conferma'));
+    await waitFor(() => expect(service.getPointOfSaleTransactions).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByText(error)).toBeNull());
+    expect(screen.getByTestId('alert')).toHaveClass('MuiAlert-standardSuccess');
+  });
+
   it('reopens the drawer with an error when capture fails', async () => {
     vi.mocked(service.capturePayment).mockRejectedValueOnce(new Error());
     const drawer = await openTransaction('AUTHORIZED');

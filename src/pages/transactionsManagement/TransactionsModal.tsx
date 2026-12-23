@@ -16,7 +16,7 @@ type Props = {
     setModal: (key?: "cancel" | "capture" | "reverse") => void
     selectedTransaction: PointOfSaleTransactionDTO & { productName: string }
     setOpenDrawer: (value: boolean) => void
-    setAlert: (props: AlertProps) => void
+    setAlert: React.Dispatch<React.SetStateAction<AlertProps>>
     setAlertsList: (callback: (value: Record<string, AlertProps>) => Record<string, AlertProps>) => void
     setKeysToRemove: (callback: (value: Array<string>) => Array<string>) => void
     handleRedirect: (path: string) => void
@@ -36,6 +36,7 @@ export const TransactionsModal = ({ modal, setModal, selectedTransaction, setOpe
         try {
             await apiCallMap[action]();
             if (action === 'reverse') return;
+            setAlert(prev => ({ ...prev, isOpen: false }));
             setOpenDrawer(false);
             const successAlert = {
                 isOpen: true,
@@ -46,7 +47,6 @@ export const TransactionsModal = ({ modal, setModal, selectedTransaction, setOpe
             if (action === 'capture') {
                 trackAnalytics("couponPaymentUXSuccess")
             }
-            await fetchTransactions(fetchTransactionsParams);
         } catch {
             setAlert({
                 isOpen: true,
@@ -54,9 +54,11 @@ export const TransactionsModal = ({ modal, setModal, selectedTransaction, setOpe
                 message: `pages.purchaseManagement.feedbackMessages.errors.${action}`
             })
             setOpenDrawer(true);
+            return;
         } finally {
             setModal();
         }
+        await fetchTransactions(fetchTransactionsParams);
     }, [fetchTransactionsParams, handleRedirect, initiativeId, selectedTransaction?.id, selectedTransaction?.trxCode, setAlert, setAlertsList, setKeysToRemove, setModal, setOpenDrawer]);
 
     return <ModalComponent
